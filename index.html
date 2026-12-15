@@ -189,7 +189,7 @@ textarea{resize:vertical;min-height:52px}
   .chips{gap:3px}.chip{font-size:9px;padding:3px 6px}
 }
 /* GUEST + SEATING */
-:root{--veg:#3f9d4f;--chair:#e08a1e;--ware:#2b7bd8;--bride:#c46a86;--groom:#4f7fb0}
+:root{--veg:#3f9d4f;--chair:#e08a1e;--ware:#2b7bd8;--bride:#c46a86;--bp:#8e5cc4;--groom:#4f7fb0}
 .content.wide{max-width:none}
 .gsub{font-size:12px;color:var(--text2);text-align:center;margin:-4px 0 14px}
 .gtool{padding:12px 14px}
@@ -245,6 +245,7 @@ textarea{resize:vertical;min-height:52px}
 .st-seat.f{border-style:solid;background:var(--bg);cursor:grab;user-select:none}
 .st-seat.bride{border-color:var(--bride)}
 .st-seat.groom{border-color:var(--groom)}
+.st-seat.bp{border-color:var(--bp)}
 .st-seat.both{border-color:var(--text3)}
 .st-seat.v{background:color-mix(in srgb,var(--veg) 38%,var(--bg))}
 .st-seat.pick{box-shadow:0 0 0 3px var(--accent)}
@@ -1264,6 +1265,7 @@ const INV=['新娘父母','新娘','新郎父母','新郎','雙方'];
 const SEATS=10;
 let gFilter='all',gQuery='';
 const num0=v=>{const n=parseInt(v,10);return isNaN(n)||n<0?0:n;};
+const sideCol=(inv,fb)=>inv==='新娘父母'?'var(--bp)':sideOf(inv)==='bride'?'var(--bride)':sideOf(inv)==='groom'?'var(--groom)':fb;
 const sideOf=inv=>inv&&inv.indexOf('新娘')===0?'bride':inv&&inv.indexOf('新郎')===0?'groom':'both';
 const seated=m=>m.t!==''&&m.t!=null&&m.s>=0;
 
@@ -1298,11 +1300,11 @@ function ensureGuests(){
     if(!g.inv)g.inv='雙方';
     if(!g.rsvp)g.rsvp='pending';
   });
-  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8'};
+  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4'};
   if(!Array.isArray(db.tables))db.tables=[];
 }
-function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8'},db.seatColors||{});}
-function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);}
+function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4'},db.seatColors||{});}
+function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);}
 function invSelect(cur){return INV.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');}
 function guestPeople(g){return num0(g.adults)+num0(g.kids);}
 
@@ -1403,7 +1405,7 @@ function renderGuests(){
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){h+=`<div class="gsec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
     const fc=getFiles(g.id).length;
-    h+=`<div class="ic" style="border-left:4px solid ${sideOf(g.inv)==='bride'?'var(--bride)':sideOf(g.inv)==='groom'?'var(--groom)':'var(--border2)'};margin-bottom:5px">
+    h+=`<div class="ic" style="border-left:4px solid ${sideCol(g.inv,'var(--border2)')};margin-bottom:5px">
       <div class="ir" onclick="openGuest(${g.id})">
         <div class="ib">
           <div class="it">${esc(g.name)}${g.rel?`<span style="font-size:11px;color:var(--text3);margin-left:6px">${esc(g.rel)}</span>`:''}</div>
@@ -1592,7 +1594,8 @@ function stRenderTop(){
     `<label><input type="color" data-col="veg" value="${c.veg}" aria-label="素食顏色">素食(座位底色)</label>`+
     `<label><input type="color" data-col="chair" value="${c.chair}" aria-label="兒童椅顏色">兒童椅(右上點)</label>`+
     `<label><input type="color" data-col="ware" value="${c.ware}" aria-label="兒童餐具顏色">兒童餐具(右下點)</label>`+
-    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--bride)"></span>新娘方</span>`+
+    `<label><input type="color" data-col="bp" value="${c.bp}" aria-label="新娘父母顏色">新娘父母(外框)</label>`+
+    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--bride)"></span>新娘</span>`+
     `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--groom)"></span>新郎方</span>`;
 }
 function stRenderSel(){
@@ -1611,7 +1614,7 @@ function stRenderTabs(){
 }
 function stChip(p){
   const c=seatColors(),m=p.m,pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
-  const side=sideOf(p.g.inv)==='bride'?'var(--bride)':sideOf(p.g.inv)==='groom'?'var(--groom)':'var(--border2)';
+  const side=sideCol(p.g.inv,'var(--border2)');
   return `<span class="st-chip ${pk?'pick':''}" draggable="true" data-g="${p.id}" data-i="${p.i}" style="${pk?'':'border-color:'+side}">`+
     `${m.k==='c'?'童 ':''}${m.nm?esc(m.nm):(p.n>1?(p.i+1)+'/'+p.n:'本人')}${m.nt?' 📝':''}`+
     (m.v?`<span class="mk" style="background:${c.veg}" title="素食"></span>`:'')+(m.ch?`<span class="mk" style="background:${c.chair}" title="兒童椅"></span>`:'')+(m.w?`<span class="mk" style="background:${c.ware}" title="兒童餐具"></span>`:'')+
@@ -1629,7 +1632,7 @@ function stRenderList(){
     if(!vis.length)return;
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){html+=`<div class="st-sec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
-    const side=sideOf(g.inv)==='bride'?'var(--bride)':sideOf(g.inv)==='groom'?'var(--groom)':'var(--text3)';
+    const side=sideCol(g.inv,'var(--text3)');
     html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span></div>`+
       (g.note?`<div class="st-note">${esc(g.note)}</div>`:'')+`<div class="st-chips">${vis.map(stChip).join('')}</div></div>`;
   });
@@ -1648,7 +1651,7 @@ function stRenderTables(){
       if(!p){seats+=`<div class="st-seat" style="${pos}" data-t="${esc(t)}" data-s="${s}" aria-label="第${esc(t)}桌 座位${s+1} 空位"></div>`;continue;}
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
       const pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
-      seats+=`<div class="st-seat f ${sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
+      seats+=`<div class="st-seat f ${p.g.inv==='新娘父母'?'bp':sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
         `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:'')+(p.m.nt?'<span class="nt">註</span>':'')+
         (p.m.k==='c'?'<span class="kid">童</span>':'')+(p.m.ch?'<span class="d1"></span>':'')+(p.m.w?'<span class="d2"></span>':'')+`</div>`;
     }
