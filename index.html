@@ -258,6 +258,11 @@ textarea{resize:vertical;min-height:52px}
 .st-seat .d1,.st-seat .d2{position:absolute;right:-3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
 .st-seat .d1{top:-3px;background:var(--chair)}
 .st-seat .d2{bottom:-3px;background:var(--ware)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.gchip{border:1.5px solid var(--border);background:var(--bg);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text2)}
+.gchip b{font-weight:500;color:var(--text3);margin-left:4px;font-size:12px}
+.gchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.gchip.on b{color:#fff}
 .st-view{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .st-view .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .st-view input[type=range]{width:90px}
@@ -478,6 +483,7 @@ textarea{resize:vertical;min-height:52px}
       <input type="file" id="xl-file" accept=".xlsx,.xlsm" hidden>
     </div>
   </div>
+  <div id="g-chips" class="gchips"></div>
   <div id="g-list"><div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div></div>
 </div>
 
@@ -1406,6 +1412,8 @@ function sortedGuests(){
     return (a.ord||0)-(b.ord||0)||a.id-b.id;
   });
 }
+let gInv='all';
+function gSetInv(v){gInv=v;renderGuests();}
 function renderGuests(){
   applySeatColors();
   const gs=db.guests||[];
@@ -1417,11 +1425,17 @@ function renderGuests(){
   document.getElementById('g-pnd').textContent=gs.filter(g=>g.rsvp==='pending').length;
   const sum=k=>yes.reduce((s,g)=>s+num0(g[k]),0);
   document.getElementById('g-sub').textContent=gs.length?`大人 ${ad}・小孩 ${kd}・素食 ${sum('veg')}・兒童椅 ${sum('chair')}・兒童餐具 ${sum('ware')}(僅計確認出席)`:'';
+  const cc=document.getElementById('g-chips');
+  if(cc){
+    const cnt=v=>v==='all'?gs.length:gs.filter(g=>g.inv===v).length;
+    cc.innerHTML=gs.length?['all',...INV].map(v=>`<button class="gchip${gInv===v?' on':''}" onclick="gSetInv('${v}')">${v==='all'?'全部':v}<b>${cnt(v)}</b></button>`).join(''):'';
+  }
   const list=document.getElementById('g-list');
   if(!gs.length){list.innerHTML='<div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div>';return;}
   const q=gQuery.trim().toLowerCase();let h='',last=null,n=0;
   sortedGuests().forEach(g=>{
     if(gFilter!=='all'&&g.rsvp!==gFilter)return;
+    if(gInv!=='all'&&g.inv!==gInv)return;
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){h+=`<div class="gsec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
     const fc=getFiles(g.id).length;
@@ -1779,7 +1793,7 @@ function stRenderTables(){
     if(d.type==='tbl'&&stView==='fp'){
       const tg=e.target.closest('.st-disc,.st-seat'),other=tg&&tg.closest('.st-tbl');
       if(!db.tpos)db.tpos={};
-      if(other&&other.dataset.tbl!==d.t){const a=fpPos(d.t),b=fpPos(other.dataset.tbl);db.tpos[d.t]={x:b.x,y:b.y};db.tpos[other.dataset.tbl]={x:a.x,y:a.y};save();}
+      if(other&&other.dataset.tbl!==d.t){const a=fpPos(d.t),b=fpPos(other.dataset.tbl);db.tpos[d.t]={x:b.x,y:b.y};db.tpos[other.dataset.tbl]={x:a.x,y:a.y};const ia=db.tables.indexOf(d.t),ib=db.tables.indexOf(other.dataset.tbl);if(ia>=0&&ib>=0){const x=db.tables[ia];db.tables[ia]=db.tables[ib];db.tables[ib]=x;}save();}
       else{const fl=stEl('st-floor');if(fl){const rc=fl.getBoundingClientRect(),z=stZ/100;db.tpos[d.t]={x:Math.round((e.clientX-rc.left)/z/FPF),y:Math.round((e.clientY-rc.top)/z/FPF)};save();}}
       stRender();return;
     }
@@ -1801,14 +1815,16 @@ function stRenderTables(){
 })();
 function stRename(old){
   const body=`<div class="fl"><div class="f"><label>第 ${esc(old==='主'?'主桌':old)} 桌改成</label><input id="st-newname" value="${esc(old)}" maxlength="12"></div></div>
-    <p style="font-size:12px;color:var(--text3);margin-top:6px">這桌的賓客會跟著換成新桌號,匯出的 Excel 也會用新桌號。桌號可以是數字或文字,例如 12、A1、主桌。</p>`;
+    <p style="font-size:12px;color:var(--text3);margin-top:6px">這桌的賓客會跟著換成新桌號,匯出的 Excel 也會用新桌號。桌號可以是數字或文字,例如 12、A1、主桌。如果已經有這個桌號,兩桌會互換桌號(賓客跟著各自的桌子)。</p>`;
   openModal('改桌號',body,async()=>{
     const nv=stEl('st-newname').value.trim();
     if(!nv||nv===old)return;
-    if((db.tables||[]).includes(nv)){alert('已經有「'+nv+'」這桌了,請用別的桌號');throw new Error('dup');}
-    if(db.tpos||FP_POS[old]){if(!db.tpos)db.tpos={};db.tpos[nv]=fpPos(old);delete db.tpos[old];}
-    db.tables=(db.tables||[]).map(x=>x===old?nv:x);
-    (db.guests||[]).forEach(g=>{(g.members||[]).forEach(m=>{if(m.t===old)m.t=nv;});syncTable(g);});
+    const swap=(db.tables||[]).includes(nv);
+    if(!db.tpos)db.tpos={};
+    if(swap){const a=fpPos(old),b=fpPos(nv);db.tpos[nv]={x:a.x,y:a.y};db.tpos[old]={x:b.x,y:b.y};}
+    else{db.tpos[nv]=fpPos(old);delete db.tpos[old];}
+    db.tables=(db.tables||[]).map(x=>x===old?nv:(swap&&x===nv?old:x));
+    (db.guests||[]).forEach(g=>{(g.members||[]).forEach(m=>{if(m.t===old)m.t=nv;else if(swap&&m.t===nv)m.t=old;});syncTable(g);});
     stRender();renderGuests();await save();
   });
   setTimeout(()=>{const i=stEl('st-newname');if(i){i.focus();i.select();}},50);
