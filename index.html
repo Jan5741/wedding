@@ -238,6 +238,8 @@ textarea{resize:vertical;min-height:52px}
 .st-disc{position:absolute;left:68px;top:72px;width:104px;height:104px;border-radius:50%;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .st-disc .tn{font-size:20px;font-weight:500;line-height:1;font-family:'Playfair Display','Noto Sans TC',serif}
 .st-disc .tc{font-size:12px;color:var(--text3);margin-top:3px}
+.st-ren{margin-top:5px;border:none;background:transparent;color:var(--text3);font-size:11px;cursor:pointer;font-family:inherit;padding:2px 6px;border-radius:8px}
+.st-ren:hover{background:var(--bg);color:var(--accent)}
 .st-tbl.full .st-disc .tc{color:var(--accent);font-weight:500}
 .st-seat{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px dashed var(--border2);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;padding:0}
 .st-seat.f{border-style:solid;background:var(--bg);cursor:grab;user-select:none}
@@ -251,6 +253,7 @@ textarea{resize:vertical;min-height:52px}
 .st-seat .sn{font-weight:500;max-width:40px;overflow:hidden;white-space:nowrap}
 .st-seat .ix{font-size:9px;color:var(--text3)}
 .st-seat .kid{position:absolute;left:-3px;top:-3px;font-size:9px;background:var(--text);color:var(--bg);border-radius:6px;padding:0 3px}
+.st-seat .nt{position:absolute;left:-3px;bottom:-3px;font-size:9px;background:var(--accent);color:#fff;border-radius:6px;padding:0 3px}
 .st-seat .d1,.st-seat .d2{position:absolute;right:-3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
 .st-seat .d1{top:-3px;background:var(--chair)}
 .st-seat .d2{bottom:-3px;background:var(--ware)}
@@ -473,7 +476,8 @@ textarea{resize:vertical;min-height:52px}
   <div class="st-top">
     <div class="st-stats" id="st-stats"></div>
     <div class="st-leg" id="st-leg"></div>
-    <button class="btn btn-g btn-s" onclick="stExport()">匯出桌次</button>
+    <button class="btn btn-p btn-s" onclick="stXlsx()">匯出 Excel</button>
+    <button class="btn btn-g btn-s" onclick="stExport()">複製桌次</button>
   </div>
   <div class="st-sel" id="st-sel"></div>
   <div class="st-main">
@@ -1276,7 +1280,7 @@ function buildMembers(g){
 function rebuildMembers(g){ // keep seats by position
   const old=Array.isArray(g.members)?g.members:[];
   const ms=buildMembers(g);
-  old.forEach((m,i)=>{if(ms[i]){ms[i].t=m.t;ms[i].s=m.s;}});
+  old.forEach((m,i)=>{if(ms[i]){ms[i].t=m.t;ms[i].s=m.s;if(m.nm)ms[i].nm=m.nm;if(m.nt)ms[i].nt=m.nt;}});
   g.members=ms;syncTable(g);
 }
 function syncTable(g){
@@ -1522,7 +1526,23 @@ function stGuest(id){return (db.guests||[]).find(g=>String(g.id)===String(id));}
 function stPeople(){const out=[];stGuests().forEach(g=>g.members.forEach((m,i)=>out.push({id:g.id,i,g,m,n:g.members.length})));return out;}
 function stSeatMap(){const m=new Map();stPeople().forEach(p=>{if(seated(p.m))m.set(p.m.t+'|'+p.m.s,p);});return m;}
 function stMember(r){const g=stGuest(r.g);return g&&g.members[r.i];}
-function stLabel(p){return p.g.name+(p.n>1?' '+(p.i+1)+'/'+p.n:'')+(p.m.k==='c'?'(小孩)':'');}
+function stDisp(p){return p.m.nm||(p.g.name+(p.n>1?' '+(p.i+1)+'/'+p.n:''));}
+function stLabel(p){return (p.m.nm?p.m.nm+'('+p.g.name+')':p.g.name+(p.n>1?' '+(p.i+1)+'/'+p.n:''))+(p.m.k==='c'?'(小孩)':'');}
+function stEditPerson(){
+  if(!stSel)return;const g=stGuest(stSel.g),m=stMember(stSel);if(!g||!m)return;
+  const p={g,m,i:stSel.i,n:g.members.length},sel={...stSel};
+  const body=`<div class="fl"><div class="f"><label>這位的姓名(留空就用「${esc(g.name)}${p.n>1?' '+(p.i+1)+'/'+p.n:''}」)</label><input id="st-pn" value="${esc(m.nm||'')}" maxlength="20" placeholder="例:王小明"></div></div>
+    <div class="fl" style="margin-top:8px"><div class="f"><label>這位的備註</label><textarea id="st-pt" style="min-height:70px" placeholder="例:坐輪椅、要靠走道">${esc(m.nt||'')}</textarea></div></div>
+    <p style="font-size:12px;color:var(--text3);margin-top:6px">只改這一個人。整筆的備註在「賓客名單」改。匯出 Excel 會一起帶出。</p>`;
+  openModal('改名 / 備註',body,async()=>{
+    const mm=stMember(sel);if(!mm)return;
+    const nn=stEl('st-pn').value.trim(),nt=stEl('st-pt').value.trim();
+    if(nn)mm.nm=nn;else delete mm.nm;
+    if(nt)mm.nt=nt;else delete mm.nt;
+    stSave([sel.g]);
+  });
+  setTimeout(()=>{const i=stEl('st-pn');if(i)i.focus();},50);
+}
 function stFirstFree(t){const sm=stSeatMap();for(let k=0;k<SEATS;k++)if(!sm.has(t+'|'+k))return k;return -1;}
 function stToast(msg){const t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#18181b;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;z-index:900';document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
 async function stSave(ids){
@@ -1580,10 +1600,10 @@ function stRenderSel(){
   if(!m){bar.className='st-sel';bar.innerHTML='';stSel=null;return;}
   const g=stGuest(stSel.g),c=seatColors();
   bar.className='st-sel on';
-  bar.innerHTML=`<span class="who">${esc(g.name)}${g.members.length>1?' '+(stSel.i+1)+'/'+g.members.length:''}${m.k==='c'?'(小孩)':''}</span><span>${seated(m)?'目前在第 '+esc(m.t)+' 桌':'目前未排'}。點空位或別人的座位就會移過去或互換。</span>`+
+  bar.innerHTML=`<span class="who">${esc(m.nm||(g.name+(g.members.length>1?' '+(stSel.i+1)+'/'+g.members.length:'')))}${m.nm?`<span style="font-weight:400;color:var(--text3)">(${esc(g.name)})</span>`:''}${m.k==='c'?'(小孩)':''}</span><span>${seated(m)?'目前在第 '+esc(m.t)+' 桌':'目前未排'}。點空位或別人的座位就會移過去或互換。</span>`+
     [['v','素食',c.veg],['ch','兒童椅',c.chair],['w','兒童餐具',c.ware]].map(([f,n,col])=>`<button class="st-tg ${m[f]?'on':''}" style="${m[f]?'background:'+col:''}" data-flag="${f}">${n}</button>`).join('')+
     (seated(m)?`<button class="btn btn-g btn-s" data-act="unplace">取消排位</button>`:'')+
-    `<button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(g.note?`<span style="font-size:12px;color:var(--text2)">備註:${esc(g.note)}</span>`:'');
+    `<button class="btn btn-g btn-s" data-act="editp">✎ 改名/備註</button><button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(m.nt?`<span style="font-size:12px;color:var(--text2)">這位:${esc(m.nt)}</span>`:'')+(g.note?`<span style="font-size:12px;color:var(--text2)">整筆備註:${esc(g.note)}</span>`:'');
 }
 function stRenderTabs(){
   const ps=stPeople(),un=ps.filter(p=>!seated(p.m)).length;
@@ -1593,7 +1613,7 @@ function stChip(p){
   const c=seatColors(),m=p.m,pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
   const side=sideOf(p.g.inv)==='bride'?'var(--bride)':sideOf(p.g.inv)==='groom'?'var(--groom)':'var(--border2)';
   return `<span class="st-chip ${pk?'pick':''}" draggable="true" data-g="${p.id}" data-i="${p.i}" style="${pk?'':'border-color:'+side}">`+
-    `${m.k==='c'?'童 ':''}${p.n>1?(p.i+1)+'/'+p.n:'本人'}`+
+    `${m.k==='c'?'童 ':''}${m.nm?esc(m.nm):(p.n>1?(p.i+1)+'/'+p.n:'本人')}${m.nt?' 📝':''}`+
     (m.v?`<span class="mk" style="background:${c.veg}" title="素食"></span>`:'')+(m.ch?`<span class="mk" style="background:${c.chair}" title="兒童椅"></span>`:'')+(m.w?`<span class="mk" style="background:${c.ware}" title="兒童餐具"></span>`:'')+
     (seated(m)?`<span class="tn">桌${esc(m.t)}</span>`:'')+`</span>`;
 }
@@ -1628,12 +1648,12 @@ function stRenderTables(){
       if(!p){seats+=`<div class="st-seat" style="${pos}" data-t="${esc(t)}" data-s="${s}" aria-label="第${esc(t)}桌 座位${s+1} 空位"></div>`;continue;}
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
       const pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
-      seats+=`<div class="st-seat f ${sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.g.note?'|'+p.g.note:''))}">`+
-        `<span class="sn">${esc(Array.from(p.g.name).slice(0,3).join(''))}</span>`+(p.n>1?`<span class="ix">${p.i+1}/${p.n}</span>`:'')+
+      seats+=`<div class="st-seat f ${sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
+        `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:'')+(p.m.nt?'<span class="nt">註</span>':'')+
         (p.m.k==='c'?'<span class="kid">童</span>':'')+(p.m.ch?'<span class="d1"></span>':'')+(p.m.w?'<span class="d2"></span>':'')+`</div>`;
     }
     const c=seatColors();
-    html+=`<div class="st-tbl ${n===SEATS?'full':''}" data-tbl="${esc(t)}"><div class="st-disc" data-disc="${esc(t)}"><div class="tn">${t==='主'?'主桌':esc(t)}</div><div class="tc">${n}/${SEATS}</div></div>${seats}`+
+    html+=`<div class="st-tbl ${n===SEATS?'full':''}" data-tbl="${esc(t)}"><div class="st-disc" data-disc="${esc(t)}"><div class="tn">${t==='主'?'主桌':esc(t)}</div><div class="tc">${n}/${SEATS}</div><button class="st-ren" data-ren="${esc(t)}" aria-label="改桌號">✎ 改桌號</button></div>${seats}`+
       `<div class="st-tfoot">${v?`<i><span class="mk" style="background:${c.veg}"></span>素${v}</i>`:''}${ch?`<i><span class="mk" style="background:${c.chair}"></span>椅${ch}</i>`:''}${w?`<i><span class="mk" style="background:${c.ware}"></span>具${w}</i>`:''}${n===0?`<i><button class="btn btn-g btn-s" data-deltbl="${esc(t)}">刪除空桌</button></i>`:''}</div></div>`;
   });
   html+=`<button class="st-add" data-act="addtbl">+ 新增一桌</button></div>`;
@@ -1650,10 +1670,12 @@ function stRenderTables(){
     if(act){
       const a=act.dataset.act;
       if(a==='desel'){stSel=null;stRender();}
+      else if(a==='editp'){stEditPerson();}
       else if(a==='unplace'&&stSel){const s=stSel;stSel=null;stPlace(s,null);}
       else if(a==='addtbl'){const ns=(db.tables||[]).map(Number).filter(x=>!isNaN(x));db.tables=(db.tables||[]).concat([String((ns.length?Math.max(...ns):0)+1)]);stRender();save();}
       return;
     }
+    const rn=t.closest('[data-ren]');if(rn){stRename(rn.dataset.ren);return;}
     const fl=t.closest('[data-flag]');if(fl){stToggle(fl.dataset.flag);return;}
     const dt=t.closest('[data-deltbl]');if(dt){db.tables=(db.tables||[]).filter(x=>x!==dt.dataset.deltbl);stRender();save();return;}
     const seat=t.closest('.st-seat');
@@ -1710,6 +1732,50 @@ function stRenderTables(){
     stRender();
   });
 })();
+function stRename(old){
+  const body=`<div class="fl"><div class="f"><label>第 ${esc(old==='主'?'主桌':old)} 桌改成</label><input id="st-newname" value="${esc(old)}" maxlength="12"></div></div>
+    <p style="font-size:12px;color:var(--text3);margin-top:6px">這桌的賓客會跟著換成新桌號,匯出的 Excel 也會用新桌號。桌號可以是數字或文字,例如 12、A1、主桌。</p>`;
+  openModal('改桌號',body,async()=>{
+    const nv=stEl('st-newname').value.trim();
+    if(!nv||nv===old)return;
+    if((db.tables||[]).includes(nv)){alert('已經有「'+nv+'」這桌了,請用別的桌號');throw new Error('dup');}
+    db.tables=(db.tables||[]).map(x=>x===old?nv:x);
+    (db.guests||[]).forEach(g=>{(g.members||[]).forEach(m=>{if(m.t===old)m.t=nv;});syncTable(g);});
+    stRender();renderGuests();await save();
+  });
+  setTimeout(()=>{const i=stEl('st-newname');if(i){i.focus();i.select();}},50);
+}
+function stXlsx(){
+  if(!window.XLSX){alert('Excel 元件沒載入,請重新整理頁面再試');return;}
+  const tabs=sortTables(db.tables||[]),rows1=[['姓名','邀請方','關係','出席狀態','大人','小孩','桌次','素食','兒童椅','兒童餐具','備註','各位姓名','個別備註']];
+  const rt={yes:'出席',no:'不出席',pending:'待回覆'};
+  sortedGuests().forEach(g=>{
+    const ts=[...new Set((g.members||[]).filter(seated).map(m=>m.t))];
+    const ms=g.members||[],anyNm=ms.some(m=>m.nm);
+    const names=anyNm?ms.map((m,i)=>m.nm||(g.name+(ms.length>1?' '+(i+1)+'/'+ms.length:''))).join('、'):'';
+    const nts=ms.map((m,i)=>m.nt?(m.nm||(g.name+(ms.length>1?' '+(i+1)+'/'+ms.length:'')))+':'+m.nt:'').filter(Boolean).join(';');
+    rows1.push([g.name,g.inv||'',g.rel||'',rt[g.rsvp]||'待回覆',num0(g.adults),num0(g.kids),g.rsvp==='yes'?ts.join('、'):'',num0(g.veg),num0(g.chair),num0(g.ware),g.note||'',names,nts]);
+  });
+  const sm=stSeatMap(),rows2=[['桌次','座位','姓名','所屬賓客','大人/小孩','素食','兒童椅','兒童餐具','這位備註','整筆備註']],rows3=[['桌次','已坐人數','素食','兒童椅','兒童餐具']];
+  tabs.forEach(t=>{
+    let n=0,v=0,ch=0,w=0;
+    for(let s=0;s<SEATS;s++){
+      const p=sm.get(t+'|'+s);if(!p)continue;
+      n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
+      rows2.push([t,s+1,stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'']);
+    }
+    rows3.push([t,n,v,ch,w]);
+  });
+  const un=stPeople().filter(p=>!seated(p.m));
+  if(un.length){rows2.push([]);un.forEach(p=>rows2.push(['未排','',stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'']));}
+  const wb=XLSX.utils.book_new();
+  const add=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name);};
+  add(rows1,'賓客桌次',[24,10,12,8,6,6,10,6,6,8,30,26,30]);
+  add(rows2,'各桌名單',[8,6,22,24,10,6,6,8,24,30]);
+  add(rows3,'桌次統計',[8,10,6,8,8]);
+  const d=new Date(),p2=n=>String(n).padStart(2,'0');
+  XLSX.writeFile(wb,'座位表_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'.xlsx');
+}
 function stExport(){
   const lines=['姓名\t桌次\t人數'];
   sortedGuests().forEach(g=>{
