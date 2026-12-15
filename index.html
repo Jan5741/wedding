@@ -188,6 +188,81 @@ textarea{resize:vertical;min-height:52px}
   .bg2{grid-template-columns:1fr}
   .chips{gap:3px}.chip{font-size:9px;padding:3px 6px}
 }
+/* GUEST + SEATING */
+:root{--veg:#3f9d4f;--chair:#e08a1e;--ware:#2b7bd8;--bride:#c46a86;--groom:#4f7fb0}
+.content.wide{max-width:none}
+.gsub{font-size:12px;color:var(--text2);text-align:center;margin:-4px 0 14px}
+.gtool{padding:12px 14px}
+.gtool input,.gtool select{padding:7px 10px}
+.gsec{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.5px;padding:10px 4px 4px}
+.gtag-s{color:#fff}
+.mk{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle}
+#tab-seating{font-size:13px}
+.st-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:12px}
+.st-stats{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.st-stats b{font-size:18px;font-weight:500;font-family:'Playfair Display',serif}
+.st-stats span{color:var(--text3);font-size:11px;margin-left:3px}
+.st-leg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-left:auto}
+.st-leg label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.st-leg input[type=color]{width:24px;height:24px;padding:0;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer}
+.st-leg .sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--text3)}
+.st-sel{display:none;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 14px;background:var(--accent-l);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px}
+.st-sel.on{display:flex}
+.st-sel .who{font-weight:500}
+.st-tg{border:1.5px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--bg);font-size:12px;cursor:pointer;font-family:inherit}
+.st-tg.on{color:#fff;border-color:transparent}
+.st-main{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.st-side{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;position:sticky;top:64px;max-height:calc(100vh - 80px)}
+.st-sh{padding:10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border)}
+.st-sh input{padding:7px 10px}
+.st-tabs{display:flex;gap:4px}
+.st-tab{flex:1;border:1px solid var(--border);background:var(--bg2);border-radius:8px;padding:5px 2px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2)}
+.st-tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.st-list{overflow:auto;padding:4px 10px 18px;flex:1}
+.st-sec{margin:12px 0 4px;font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.06em}
+.st-grp{border:1px solid var(--border);border-radius:10px;padding:7px 9px;margin:6px 0;background:var(--bg2)}
+.st-gh{display:flex;align-items:center;gap:6px;cursor:grab}
+.st-gh .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-gh .rel{color:var(--text3);font-size:11px;white-space:nowrap}
+.st-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.st-note{font-size:11px;color:var(--text3);margin-top:3px}
+.st-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.st-chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--border);background:var(--bg);border-radius:999px;padding:2px 9px;font-size:12px;cursor:grab;user-select:none}
+.st-chip.pick{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
+.st-chip .tn{color:var(--text3);font-size:11px}
+.st-empty{color:var(--text3);text-align:center;padding:26px 10px}
+.st-canvas{min-width:0}
+.st-tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px 10px;justify-items:center}
+.st-tbl{position:relative;width:240px;height:262px}
+.st-tbl.over .st-disc{outline:2px dashed var(--accent)}
+.st-disc{position:absolute;left:68px;top:72px;width:104px;height:104px;border-radius:50%;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.st-disc .tn{font-size:20px;font-weight:500;line-height:1;font-family:'Playfair Display','Noto Sans TC',serif}
+.st-disc .tc{font-size:12px;color:var(--text3);margin-top:3px}
+.st-tbl.full .st-disc .tc{color:var(--accent);font-weight:500}
+.st-seat{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px dashed var(--border2);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;padding:0}
+.st-seat.f{border-style:solid;background:var(--bg);cursor:grab;user-select:none}
+.st-seat.bride{border-color:var(--bride)}
+.st-seat.groom{border-color:var(--groom)}
+.st-seat.both{border-color:var(--text3)}
+.st-seat.v{background:color-mix(in srgb,var(--veg) 38%,var(--bg))}
+.st-seat.pick{box-shadow:0 0 0 3px var(--accent)}
+.st-seat.over{outline:2px solid var(--accent)}
+.st-seat:not(.f):hover{border-color:var(--accent)}
+.st-seat .sn{font-weight:500;max-width:40px;overflow:hidden;white-space:nowrap}
+.st-seat .ix{font-size:9px;color:var(--text3)}
+.st-seat .kid{position:absolute;left:-3px;top:-3px;font-size:9px;background:var(--text);color:var(--bg);border-radius:6px;padding:0 3px}
+.st-seat .d1,.st-seat .d2{position:absolute;right:-3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
+.st-seat .d1{top:-3px;background:var(--chair)}
+.st-seat .d2{bottom:-3px;background:var(--ware)}
+.st-tfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--text3);min-height:18px}
+.st-tfoot i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+.st-add{width:240px;height:262px;border:2px dashed var(--border2);border-radius:16px;background:none;color:var(--text3);font-size:14px;cursor:pointer;font-family:inherit}
+.st-add:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:820px){
+  .st-main{grid-template-columns:1fr}
+  .st-side{position:static;max-height:46vh}
+  .st-leg{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -217,6 +292,7 @@ textarea{resize:vertical;min-height:52px}
     <button class="sb-btn" onclick="goTab('budget',this)"><span>💰</span>費用明細</button>
     <button class="sb-btn" onclick="goTab('todo',this)"><span>✅</span>待辦事項</button>
     <button class="sb-btn" onclick="goTab('guest',this)"><span>👥</span>賓客名單</button>
+    <button class="sb-btn" onclick="goTab('seating',this)"><span>🪑</span>座位表</button>
   </div>
   <div class="sb-sync"><div class="dot spin" id="sdot"></div><span id="slbl">同步中</span></div>
 </div>
@@ -351,33 +427,69 @@ textarea{resize:vertical;min-height:52px}
 <!-- GUEST -->
 <div id="tab-guest" class="tab">
   <div class="gs">
-    <div class="gst"><div class="gn" id="g-tot">0</div><div class="gl">總人數</div></div>
-    <div class="gst"><div class="gn" id="g-yes">0</div><div class="gl">確認出席</div></div>
-    <div class="gst"><div class="gn" id="g-no">0</div><div class="gl">無法出席</div></div>
-    <div class="gst"><div class="gn" id="g-pnd">0</div><div class="gl">待確認</div></div>
+    <div class="gst"><div class="gn" id="g-tot">0</div><div class="gl">預計出席人數</div></div>
+    <div class="gst"><div class="gn" id="g-yes">0</div><div class="gl">確認出席(筆)</div></div>
+    <div class="gst"><div class="gn" id="g-pnd">0</div><div class="gl">待確認(筆)</div></div>
+    <div class="gst"><div class="gn" id="g-no">0</div><div class="gl">無法出席(筆)</div></div>
   </div>
+  <div class="gsub" id="g-sub"></div>
   <div class="card" id="gc-add">
     <div class="card-hd" onclick="toggleCard('gc-add')"><span>新增賓客</span><span class="card-arr" id="gc-add-arr">›</span></div>
     <div class="card-bd" id="gc-add-bd">
       <div class="fl">
         <div class="f" style="flex:2"><label>姓名</label><input type="text" id="g-name"></div>
-        <div class="f"><label>方</label><select id="g-side"><option>新郎方</option><option>新娘方</option><option>共同</option></select></div>
-        <div class="f"><label>出席</label><select id="g-rsvp"><option value="pending">待確認</option><option value="yes">確認出席</option><option value="no">無法出席</option></select></div>
+        <div class="f"><label>邀請方</label><select id="g-inv"></select></div>
+        <div class="f"><label>關係</label><input type="text" id="g-rel"></div>
       </div>
       <div class="fl">
-        <div class="f"><label>桌次</label><input type="text" id="g-tbl"></div>
-        <div class="f"><label>飲食需求</label><input type="text" id="g-diet"></div>
+        <div class="f"><label>出席</label><select id="g-rsvp"><option value="pending">待確認</option><option value="yes">確認出席</option><option value="no">無法出席</option></select></div>
+        <div class="f"><label>大人</label><input type="number" min="0" id="g-ad" placeholder="0"></div>
+        <div class="f"><label>小孩</label><input type="number" min="0" id="g-kd" placeholder="0"></div>
+      </div>
+      <div class="fl">
+        <div class="f"><label>素食</label><input type="number" min="0" id="g-vg" placeholder="0"></div>
+        <div class="f"><label>兒童椅</label><input type="number" min="0" id="g-ch" placeholder="0"></div>
+        <div class="f"><label>兒童餐具</label><input type="number" min="0" id="g-wr" placeholder="0"></div>
+      </div>
+      <div class="fl">
+        <div class="f" style="flex:3"><label>備註</label><input type="text" id="g-note"></div>
         <div class="f" style="display:flex;align-items:flex-end"><button class="btn btn-p" style="width:100%" onclick="addGuest()">新增</button></div>
       </div>
     </div>
   </div>
-  <div class="card">
-    <div style="font-family:'Playfair Display',serif;font-size:13px;margin-bottom:12px">賓客名單</div>
-    <div id="g-list"><div class="empty"><div class="em">🎊</div>還沒有賓客</div></div>
+  <div class="card gtool">
+    <div class="fl" style="margin-bottom:0;align-items:center">
+      <div class="f" style="flex:2;min-width:140px"><input type="search" id="g-q" placeholder="搜尋姓名、關係、備註" oninput="gQuery=this.value;renderGuests()"></div>
+      <div class="f" style="flex:1;min-width:110px"><select id="g-fl" onchange="gFilter=this.value;renderGuests()"><option value="all">全部</option><option value="yes">確認出席</option><option value="pending">待確認</option><option value="no">無法出席</option></select></div>
+      <button class="btn btn-g btn-s" onclick="xlPick()">匯入 Excel</button>
+      <input type="file" id="xl-file" accept=".xlsx,.xlsm" hidden>
+    </div>
+  </div>
+  <div id="g-list"><div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div></div>
+</div>
+
+<!-- SEATING -->
+<div id="tab-seating" class="tab">
+  <div class="st-top">
+    <div class="st-stats" id="st-stats"></div>
+    <div class="st-leg" id="st-leg"></div>
+    <button class="btn btn-g btn-s" onclick="stExport()">匯出桌次</button>
+  </div>
+  <div class="st-sel" id="st-sel"></div>
+  <div class="st-main">
+    <aside class="st-side">
+      <div class="st-sh">
+        <div class="st-tabs" id="st-tabs"></div>
+        <input type="search" id="st-q" placeholder="搜尋姓名、關係、備註" oninput="stQuery=this.value;stRenderList()">
+      </div>
+      <div class="st-list" id="st-list"></div>
+    </aside>
+    <section class="st-canvas" id="st-canvas"></section>
   </div>
 </div>
 
 </div><!-- content -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ═══ CONFIG ═══════════════════════════════════════════
 const FB='https://wedding-94cc0-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -730,6 +842,7 @@ function migrate(){
   if(!db.vendors)db.vendors=[];
   if(!db.guests)db.guests=[];
   if(!db.events)db.events=[];
+  ensureGuests();
   // read old 'expenses' field if 'exps' missing
   if((!db.exps||!db.exps.length)&&db.expenses&&db.expenses.length){
     db.exps=[...db.expenses];
@@ -817,6 +930,8 @@ function goTab(name,btn){
   document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('on'));
   document.getElementById('tab-'+name).classList.add('on');btn.classList.add('on');
   closeSB();if(name==='calendar')renderCal();
+  document.querySelector('.content').classList.toggle('wide',name==='seating');
+  if(name==='seating')stRender();
 }
 function toggleCard(id){
   const b=document.getElementById(id+'-bd'),a=document.getElementById(id+'-arr');
@@ -848,6 +963,7 @@ function setDate(v1,c1,v2,c2,ds,lbl){
 }
 function openModal(title,body,saveFn){
   document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-save').textContent='儲存';
   document.getElementById('modal-body').innerHTML=body;
   document.getElementById('modal-save').onclick=async()=>{await saveFn();closeModal();};
   document.getElementById('modal').classList.add('on');
@@ -855,6 +971,7 @@ function openModal(title,body,saveFn){
 function closeModal(){document.getElementById('modal').classList.remove('on');}
 function popSelects(){
   ['t-cat','e-cat'].forEach(id=>{const el=document.getElementById(id);if(el){const c=el.value;el.innerHTML=catOpts(c||cats()[0]);}});
+  const gi=document.getElementById('g-inv');if(gi&&!gi.options.length)gi.innerHTML=invSelect(INV[0]);
   const vt=document.getElementById('v-type');if(vt){const c=vt.value;vt.innerHTML=vtOpts(c||DTYPES[0]);}
 }
 async function handleCat(sel){
@@ -1139,72 +1256,471 @@ function updProg(){
 }
 
 // ═══ GUESTS ════════════════════════════════════════════
+const INV=['新娘父母','新娘','新郎父母','新郎','雙方'];
+const SEATS=10;
+let gFilter='all',gQuery='';
+const num0=v=>{const n=parseInt(v,10);return isNaN(n)||n<0?0:n;};
+const sideOf=inv=>inv&&inv.indexOf('新娘')===0?'bride':inv&&inv.indexOf('新郎')===0?'groom':'both';
+const seated=m=>m.t!==''&&m.t!=null&&m.s>=0;
+
+function buildMembers(g){
+  const a=num0(g.adults),c=num0(g.kids),total=a+c,ms=[];
+  for(let i=0;i<a;i++)ms.push({k:'a',v:0,ch:0,w:0,t:'',s:-1});
+  for(let i=0;i<c;i++)ms.push({k:'c',v:0,ch:0,w:0,t:'',s:-1});
+  for(let i=0;i<Math.min(num0(g.veg),total);i++)ms[i].v=1;
+  const order=ms.filter(m=>m.k==='c').concat(ms.filter(m=>m.k==='a'));
+  for(let i=0;i<Math.min(num0(g.chair),total);i++)order[i].ch=1;
+  for(let i=0;i<Math.min(num0(g.ware),total);i++)order[i].w=1;
+  return ms;
+}
+function rebuildMembers(g){ // keep seats by position
+  const old=Array.isArray(g.members)?g.members:[];
+  const ms=buildMembers(g);
+  old.forEach((m,i)=>{if(ms[i]){ms[i].t=m.t;ms[i].s=m.s;}});
+  g.members=ms;syncTable(g);
+}
+function syncTable(g){
+  const ts=[...new Set((g.members||[]).filter(seated).map(m=>m.t))];
+  g.table=ts.join('、');
+}
+function ensureGuests(){
+  (db.guests||[]).forEach(g=>{
+    if(g.adults===undefined){ // guest saved by the old guest form
+      g.inv=g.side==='新娘方'?'新娘':g.side==='新郎方'?'新郎':'雙方';
+      g.rel=g.rel||'';g.adults=g.rsvp==='yes'?1:0;g.kids=0;
+      g.veg=g.diet&&/素/.test(g.diet)?1:0;g.chair=0;g.ware=0;
+    }
+    if(!Array.isArray(g.members))g.members=buildMembers(g);
+    if(!g.inv)g.inv='雙方';
+    if(!g.rsvp)g.rsvp='pending';
+  });
+  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8'};
+  if(!Array.isArray(db.tables))db.tables=[];
+}
+function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8'},db.seatColors||{});}
+function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);}
+function invSelect(cur){return INV.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');}
+function guestPeople(g){return num0(g.adults)+num0(g.kids);}
+
 async function addGuest(){
   const name=document.getElementById('g-name').value.trim();if(!name)return;
   if(!db.guests)db.guests=[];
-  db.guests.push({id:Date.now(),name,side:document.getElementById('g-side').value,
-    table:document.getElementById('g-tbl').value,rsvp:document.getElementById('g-rsvp').value,
-    diet:document.getElementById('g-diet').value,note:''});
-  ['g-name','g-tbl','g-diet'].forEach(i=>document.getElementById(i).value='');
-  renderGuests();await save();
+  const g={id:Date.now(),name,inv:document.getElementById('g-inv').value,rel:document.getElementById('g-rel').value.trim(),
+    rsvp:document.getElementById('g-rsvp').value,adults:num0(document.getElementById('g-ad').value),kids:num0(document.getElementById('g-kd').value),
+    veg:num0(document.getElementById('g-vg').value),chair:num0(document.getElementById('g-ch').value),ware:num0(document.getElementById('g-wr').value),
+    note:document.getElementById('g-note').value.trim(),table:'',ord:1e6+db.guests.length};
+  if(g.rsvp==='yes'&&!guestPeople(g))g.adults=1;
+  g.side=sideOf(g.inv)==='bride'?'新娘方':sideOf(g.inv)==='groom'?'新郎方':'共同';
+  g.members=buildMembers(g);
+  db.guests.push(g);
+  ['g-name','g-rel','g-ad','g-kd','g-vg','g-ch','g-wr','g-note'].forEach(i=>document.getElementById(i).value='');
+  renderGuests();stRender();await save();
 }
 async function delGuest(id){
   const g=db.guests.find(g=>g.id===id);
-  if(!confirm('確定刪除賓客「'+(g?g.name:'')+'」？'))return;
-  db.guests=db.guests.filter(g=>g.id!==id);renderGuests();await save();
+  if(!confirm('確定刪除賓客「'+(g?g.name:'')+'」？（座位也會一起拿掉）'))return;
+  db.guests=db.guests.filter(g=>g.id!==id);renderGuests();stRender();await save();
 }
 function openGuest(id){
   const g=db.guests.find(g=>g.id===id);if(!g)return;
+  const n=k=>`value="${num0(g[k])}"`;
   const body=`
     <div class="fl">
       <div class="f" style="flex:2"><label>姓名</label><input id="em-name" value="${esc(g.name)}"></div>
-      <div class="f"><label>方</label><select id="em-side"><option${g.side==='新郎方'?' selected':''}>新郎方</option><option${g.side==='新娘方'?' selected':''}>新娘方</option><option${g.side==='共同'?' selected':''}>共同</option></select></div>
+      <div class="f"><label>邀請方</label><select id="em-inv">${invSelect(g.inv)}</select></div>
     </div>
     <div class="fl" style="margin-top:8px">
+      <div class="f"><label>關係</label><input id="em-rel" value="${esc(g.rel||'')}"></div>
       <div class="f"><label>出席</label><select id="em-rsvp"><option value="pending"${g.rsvp==='pending'?' selected':''}>待確認</option><option value="yes"${g.rsvp==='yes'?' selected':''}>確認出席</option><option value="no"${g.rsvp==='no'?' selected':''}>無法出席</option></select></div>
-      <div class="f"><label>桌次</label><input id="em-tbl" value="${esc(g.table||'')}"></div>
-      <div class="f"><label>飲食需求</label><input id="em-diet" value="${esc(g.diet||'')}"></div>
     </div>
-    <div class="fl" style="margin-top:8px"><div class="f"><label>備注</label><textarea id="em-note">${esc(g.note||'')}</textarea></div></div>
+    <div class="fl" style="margin-top:8px">
+      <div class="f"><label>大人</label><input type="number" min="0" id="em-ad" ${n('adults')}></div>
+      <div class="f"><label>小孩</label><input type="number" min="0" id="em-kd" ${n('kids')}></div>
+      <div class="f"><label>素食</label><input type="number" min="0" id="em-vg" ${n('veg')}></div>
+    </div>
+    <div class="fl" style="margin-top:8px">
+      <div class="f"><label>兒童椅</label><input type="number" min="0" id="em-ch" ${n('chair')}></div>
+      <div class="f"><label>兒童餐具</label><input type="number" min="0" id="em-wr" ${n('ware')}></div>
+      <div class="f"><label>桌次(在座位表排)</label><input value="${esc(g.table||'未排')}" disabled></div>
+    </div>
+    <div class="fl" style="margin-top:8px"><div class="f"><label>備註</label><textarea id="em-note">${esc(g.note||'')}</textarea></div></div>
     <div style="margin-top:12px">
       <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">附件（圖片或文件）</div>
       <div id="fg-${g.id}">${fileGrid(g.id)}</div>
     </div>`;
   openModal(g.name,body,async()=>{
     const nn=document.getElementById('em-name').value.trim();if(nn)g.name=nn;
-    g.side=document.getElementById('em-side').value;g.rsvp=document.getElementById('em-rsvp').value;
-    g.table=document.getElementById('em-tbl').value;g.diet=document.getElementById('em-diet').value;
-    g.note=document.getElementById('em-note').value;
-    renderGuests();await save();
+    g.inv=document.getElementById('em-inv').value;g.rel=document.getElementById('em-rel').value.trim();
+    g.rsvp=document.getElementById('em-rsvp').value;g.note=document.getElementById('em-note').value;
+    const nw={adults:num0(document.getElementById('em-ad').value),kids:num0(document.getElementById('em-kd').value),veg:num0(document.getElementById('em-vg').value),chair:num0(document.getElementById('em-ch').value),ware:num0(document.getElementById('em-wr').value)};
+    if(g.rsvp==='yes'&&!(nw.adults+nw.kids))nw.adults=1;
+    const changed=Object.keys(nw).some(k=>num0(g[k])!==nw[k]);
+    Object.assign(g,nw);
+    g.side=sideOf(g.inv)==='bride'?'新娘方':sideOf(g.inv)==='groom'?'新郎方':'共同';
+    if(changed||!Array.isArray(g.members))rebuildMembers(g);
+    renderGuests();stRender();await save();
+  });
+}
+function guestTags(g){
+  const c=seatColors();
+  const rl={yes:'ryes',no:'rno',pending:'rpnd'},rt={yes:'確認出席',no:'無法出席',pending:'待確認'};
+  let h=`<span class="tag ${rl[g.rsvp]||'rpnd'}">${rt[g.rsvp]||'待確認'}</span>`;
+  if(g.rsvp==='yes')h+=`<span class="tag">大人${num0(g.adults)}${num0(g.kids)?' 小孩'+num0(g.kids):''}</span>`;
+  if(num0(g.veg))h+=`<span class="tag"><span class="mk" style="background:${c.veg}"></span> 素食${g.veg}</span>`;
+  if(num0(g.chair))h+=`<span class="tag"><span class="mk" style="background:${c.chair}"></span> 兒童椅${g.chair}</span>`;
+  if(num0(g.ware))h+=`<span class="tag"><span class="mk" style="background:${c.ware}"></span> 兒童餐具${g.ware}</span>`;
+  if(g.table)h+=`<span class="tag">桌${esc(g.table)}</span>`;
+  else if(g.rsvp==='yes')h+=`<span class="tag urg">未排座位</span>`;
+  return h;
+}
+function sortedGuests(){
+  return (db.guests||[]).slice().sort((a,b)=>{
+    const sa=INV.indexOf(a.inv),sb=INV.indexOf(b.inv);
+    if(sa!==sb)return (sa<0?9:sa)-(sb<0?9:sb);
+    return (a.ord||0)-(b.ord||0)||a.id-b.id;
   });
 }
 function renderGuests(){
-  document.getElementById('g-tot').textContent=db.guests.length;
-  document.getElementById('g-yes').textContent=db.guests.filter(g=>g.rsvp==='yes').length;
-  document.getElementById('g-no').textContent=db.guests.filter(g=>g.rsvp==='no').length;
-  document.getElementById('g-pnd').textContent=db.guests.filter(g=>g.rsvp==='pending').length;
+  applySeatColors();
+  const gs=db.guests||[];
+  const yes=gs.filter(g=>g.rsvp==='yes');
+  const ad=yes.reduce((s,g)=>s+num0(g.adults),0),kd=yes.reduce((s,g)=>s+num0(g.kids),0);
+  document.getElementById('g-tot').textContent=ad+kd;
+  document.getElementById('g-yes').textContent=yes.length;
+  document.getElementById('g-no').textContent=gs.filter(g=>g.rsvp==='no').length;
+  document.getElementById('g-pnd').textContent=gs.filter(g=>g.rsvp==='pending').length;
+  const sum=k=>yes.reduce((s,g)=>s+num0(g[k]),0);
+  document.getElementById('g-sub').textContent=gs.length?`大人 ${ad}・小孩 ${kd}・素食 ${sum('veg')}・兒童椅 ${sum('chair')}・兒童餐具 ${sum('ware')}(僅計確認出席)`:'';
   const list=document.getElementById('g-list');
-  if(!db.guests.length){list.innerHTML='<div class="empty"><div class="em">🎊</div>還沒有賓客</div>';return;}
-  const rl={yes:'ryes',no:'rno',pending:'rpnd'};
-  const rt={yes:'確認出席',no:'無法出席',pending:'待確認'};
-  list.innerHTML=db.guests.map(g=>{
+  if(!gs.length){list.innerHTML='<div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div>';return;}
+  const q=gQuery.trim().toLowerCase();let h='',last=null,n=0;
+  sortedGuests().forEach(g=>{
+    if(gFilter!=='all'&&g.rsvp!==gFilter)return;
+    if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
+    if(g.inv!==last){h+=`<div class="gsec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
     const fc=getFiles(g.id).length;
-    return`<div class="ic">
+    h+=`<div class="ic" style="border-left:4px solid ${sideOf(g.inv)==='bride'?'var(--bride)':sideOf(g.inv)==='groom'?'var(--groom)':'var(--border2)'};margin-bottom:5px">
       <div class="ir" onclick="openGuest(${g.id})">
         <div class="ib">
-          <div class="it">${esc(g.name)}</div>
-          <div class="is">
-            <span class="tag">${g.side}</span>
-            <span class="tag ${rl[g.rsvp]||'rpnd'}">${rt[g.rsvp]||'待確認'}</span>
-            ${g.table?`<span class="tag">桌${esc(g.table)}</span>`:''}
-            ${g.diet?`<span class="tag">${esc(g.diet)}</span>`:''}
-            ${fc?`<span class="tag">📎 ${fc}</span>`:''}
-          </div>
+          <div class="it">${esc(g.name)}${g.rel?`<span style="font-size:11px;color:var(--text3);margin-left:6px">${esc(g.rel)}</span>`:''}</div>
+          <div class="is">${guestTags(g)}${g.note?`<span class="tag" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.note)}</span>`:''}${fc?`<span class="tag">📎 ${fc}</span>`:''}</div>
         </div>
         <button class="btn-x" onclick="event.stopPropagation();delGuest(${g.id})">✕</button>
-      </div>
-    </div>`;
-  }).join('');
+      </div></div>`;
+    n++;
+  });
+  list.innerHTML=h||'<div class="empty">沒有符合的賓客</div>';
+}
+
+// ── Excel import (three-way merge so edits made on the site are kept) ──
+const XF=[['inv','inv','邀請方'],['rel','rel','關係'],['note','note','備註'],['rsvp','rsvp','出席'],['a','adults','大人'],['c','kids','小孩'],['v','veg','素食'],['ch','chair','兒童椅'],['w','ware','兒童餐具']];
+function xlPick(){document.getElementById('xl-file').click();}
+document.getElementById('xl-file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.XLSX){alert('Excel 讀取元件沒載入,請重新整理頁面再試');return;}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const ws=wb.Sheets['賓客名單']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const list=xlParse(rows);
+    if(!list){alert('找不到「姓名」欄,請選統計表的「賓客名單」頁');return;}
+    xlReview(list);
+  }catch(err){console.error(err);alert('讀不了這個檔案');}
+});
+function xlParse(rows){
+  const head=rows[0]||[],ix={};head.forEach((h,i)=>{if(h!=null)ix[String(h).trim()]=i;});
+  if(ix['姓名']==null)return null;
+  const get=(r,k)=>ix[k]==null?null:r[ix[k]];
+  const map={'出席':'yes','不出席':'no','待回覆':'pending'};
+  const seen={},out=[];
+  for(let ri=1;ri<rows.length;ri++){
+    const r=rows[ri];const name=String(get(r,'姓名')==null?'':get(r,'姓名')).trim();if(!name)continue;
+    seen[name]=(seen[name]||0)+1;const key=seen[name]>1?name+'#'+seen[name]:name;
+    const rsvp=map[String(get(r,'出席狀態')||'').trim()]||'pending';
+    let a=num0(get(r,'大人')),c=num0(get(r,'小孩'));
+    if(rsvp==='yes'&&a+c===0)a=1;
+    const tv=get(r,'桌次');
+    out.push({key,name,ord:ri,inv:String(get(r,'邀請方')||'').trim()||'雙方',rel:String(get(r,'關係')||'').trim(),note:String(get(r,'備註')||'').trim(),
+      rsvp,a,c,v:num0(get(r,'素食')),ch:num0(get(r,'兒童椅')),w:num0(get(r,'兒童餐具')),srcTable:(tv==null||tv==='')?'':String(tv).trim()});
+  }
+  return out;
+}
+let xlPlan=null;
+function xlReview(list){
+  const byKey=new Map((db.guests||[]).filter(g=>g.xkey).map(g=>[g.xkey,g]));
+  const add=[],upd=[],keys=new Set(list.map(x=>x.key));
+  list.forEach(x=>{
+    const g=byKey.get(x.key);
+    if(!g){add.push(x);return;}
+    const snap=g.xs||{},ch=[];
+    XF.forEach(([k,f,lbl])=>{if(snap[k]!==x[k]&&g[f]!==x[k])ch.push(lbl);});
+    if(ch.length)upd.push({x,g,ch});
+  });
+  const rm=(db.guests||[]).filter(g=>g.xkey&&!keys.has(g.xkey));
+  const seatLoss=rm.reduce((s,g)=>s+(g.members||[]).filter(seated).length,0);
+  xlPlan={list,add,upd,rm};
+  const nm=a=>a.slice(0,14).map(x=>esc((x.x||x).name)+(x.ch?'('+x.ch.join('、')+')':'')).join('、')+(a.length>14?' 等':'');
+  const yes=list.filter(x=>x.rsvp==='yes');
+  const body=`<p style="margin-bottom:8px">Excel 共 ${list.length} 筆,其中出席 ${yes.length} 筆(${yes.reduce((s,x)=>s+x.a+x.c,0)} 人)。</p>
+    <ul style="padding-left:18px;color:var(--text2);line-height:1.8">
+      <li>新增 ${add.length} 筆${add.length?':'+nm(add):''}</li>
+      <li>Excel 有改動 ${upd.length} 筆${upd.length?':'+nm(upd):''}</li>
+      <li>Excel 裡沒有了 ${rm.length} 筆${rm.length?':'+nm(rm):''}${seatLoss?`,會拿掉 ${seatLoss} 個已排座位`:''}</li>
+    </ul>
+    <p style="margin-top:10px;font-size:12px;color:var(--text3)">只更新 Excel 裡有改的欄位;你在網站上改過、Excel 沒動的欄位會保留。網站上手動新增的賓客不會被動到。改過名字的賓客會被當成新的一筆。</p>`;
+  openModal('確認匯入 Excel',body,async()=>{await xlApply();});
+  document.getElementById('modal-save').textContent='確認匯入';
+}
+async function xlApply(){
+  const p=xlPlan;if(!p)return;
+  if(!db.guests)db.guests=[];
+  const taken=new Set();
+  db.guests.forEach(g=>{if(g.rsvp==='yes')(g.members||[]).forEach(m=>{if(seated(m))taken.add(m.t+'|'+m.s);});});
+  p.rm.forEach(g=>(g.members||[]).forEach(m=>{if(seated(m))taken.delete(m.t+'|'+m.s);}));
+  db.guests=db.guests.filter(g=>!p.rm.includes(g));
+  const tabs=new Set(db.tables||[]);
+  let idc=Date.now();
+  p.add.forEach(x=>{
+    const g={id:idc++,xkey:x.key,name:x.name,inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,adults:x.a,kids:x.c,veg:x.v,chair:x.ch,ware:x.w,ord:x.ord,table:''};
+    g.side=sideOf(g.inv)==='bride'?'新娘方':sideOf(g.inv)==='groom'?'新郎方':'共同';
+    g.members=buildMembers(g);
+    if(x.srcTable!==''&&x.rsvp==='yes'){
+      tabs.add(x.srcTable);
+      g.members.forEach(m=>{for(let s=0;s<SEATS;s++){const k=x.srcTable+'|'+s;if(!taken.has(k)){taken.add(k);m.t=x.srcTable;m.s=s;break;}}});
+      syncTable(g);
+    }
+    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w};
+    db.guests.push(g);
+  });
+  const byKey=new Map(db.guests.filter(g=>g.xkey).map(g=>[g.xkey,g]));
+  p.list.forEach(x=>{
+    const g=byKey.get(x.key);if(!g||p.add.includes(x))return;
+    const snap=g.xs||{};let cnt=false;
+    XF.forEach(([k,f])=>{
+      if(snap[k]!==x[k]){
+        if(g[f]!==x[k]){g[f]=x[k];if('adults kids veg chair ware'.indexOf(f)>=0)cnt=true;}
+      }
+    });
+    g.ord=x.ord;
+    g.side=sideOf(g.inv)==='bride'?'新娘方':sideOf(g.inv)==='groom'?'新郎方':'共同';
+    if(g.rsvp==='yes'&&!guestPeople(g)){g.adults=1;cnt=true;}
+    if(cnt)rebuildMembers(g);
+    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w};
+  });
+  db.tables=sortTables([...tabs]);
+  if(!db.tables.length)db.tables=['1'];
+  xlPlan=null;
+  renderGuests();stRender();await save();
+}
+function sortTables(arr){return arr.slice().sort((a,b)=>{const na=+a,nb=+b,A=isNaN(na),B=isNaN(nb);if(A&&B)return String(a).localeCompare(String(b));if(A)return -1;if(B)return 1;return na-nb;});}
+
+// ═══ SEATING ═══════════════════════════════════════════
+let stTab='un',stQuery='',stSel=null,stDragging=false,stPending=false,stDrag=null;
+const stEl=id=>document.getElementById(id);
+function stGuests(){return (db.guests||[]).filter(g=>g.rsvp==='yes'&&Array.isArray(g.members)&&g.members.length);}
+function stGuest(id){return (db.guests||[]).find(g=>String(g.id)===String(id));}
+function stPeople(){const out=[];stGuests().forEach(g=>g.members.forEach((m,i)=>out.push({id:g.id,i,g,m,n:g.members.length})));return out;}
+function stSeatMap(){const m=new Map();stPeople().forEach(p=>{if(seated(p.m))m.set(p.m.t+'|'+p.m.s,p);});return m;}
+function stMember(r){const g=stGuest(r.g);return g&&g.members[r.i];}
+function stLabel(p){return p.g.name+(p.n>1?' '+(p.i+1)+'/'+p.n:'')+(p.m.k==='c'?'(小孩)':'');}
+function stFirstFree(t){const sm=stSeatMap();for(let k=0;k<SEATS;k++)if(!sm.has(t+'|'+k))return k;return -1;}
+function stToast(msg){const t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#18181b;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;z-index:900';document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+async function stSave(ids){
+  ids.forEach(id=>{const g=stGuest(id);if(g)syncTable(g);});
+  stRender();await save();
+}
+function stPlace(src,dest){
+  const m=stMember(src);if(!m)return;
+  const touched=new Set([src.g]);
+  if(dest){
+    const occ=stSeatMap().get(dest.t+'|'+dest.s);
+    if(occ&&String(occ.id)===String(src.g)&&occ.i===src.i)return;
+    if(occ){const o=stMember({g:occ.id,i:occ.i});o.t=m.t;o.s=m.s;touched.add(occ.id);}
+    m.t=dest.t;m.s=dest.s;
+  }else{m.t='';m.s=-1;}
+  stSave(touched);
+}
+function stPlaceGroup(id,t){
+  const g=stGuest(id);if(!g)return;
+  const sm=stSeatMap();let moved=0,left=0;
+  g.members.forEach(m=>{
+    if(seated(m))return;
+    let s=-1;for(let k=0;k<SEATS;k++){if(!sm.has(t+'|'+k)){s=k;break;}}
+    if(s<0){left++;return;}
+    m.t=t;m.s=s;sm.set(t+'|'+s,1);moved++;
+  });
+  if(left)stToast('第 '+t+' 桌坐滿了,還有 '+left+' 位沒排進去');
+  if(moved)stSave([id]);else stRender();
+}
+function stToggle(f){
+  if(!stSel)return;const m=stMember(stSel);if(!m)return;
+  m[f]=m[f]?0:1;stSave([stSel.g]);
+}
+function stRender(){
+  if(stDragging){stPending=true;return;}
+  applySeatColors();
+  stRenderTop();stRenderSel();stRenderTabs();stRenderList();stRenderTables();
+}
+function stRenderTop(){
+  const ps=stPeople(),pl=ps.filter(p=>seated(p.m)).length;
+  const cnt=f=>ps.filter(p=>p.m[f]).length,cntP=f=>ps.filter(p=>p.m[f]&&seated(p.m)).length;
+  const un=ps.length-pl;
+  stEl('st-stats').innerHTML=`<div><b>${ps.length}</b><span>出席人數</span></div><div><b>${pl}</b><span>已排</span></div><div><b style="color:${un?'var(--accent)':'inherit'}">${un}</b><span>未排</span></div>`+
+    `<div><span style="margin:0">素食 ${cntP('v')}/${cnt('v')}・兒童椅 ${cntP('ch')}/${cnt('ch')}・兒童餐具 ${cntP('w')}/${cnt('w')}(已排/全部)</span></div>`;
+  const c=seatColors();
+  stEl('st-leg').innerHTML=
+    `<label><input type="color" data-col="veg" value="${c.veg}" aria-label="素食顏色">素食(座位底色)</label>`+
+    `<label><input type="color" data-col="chair" value="${c.chair}" aria-label="兒童椅顏色">兒童椅(右上點)</label>`+
+    `<label><input type="color" data-col="ware" value="${c.ware}" aria-label="兒童餐具顏色">兒童餐具(右下點)</label>`+
+    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--bride)"></span>新娘方</span>`+
+    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--groom)"></span>新郎方</span>`;
+}
+function stRenderSel(){
+  const bar=stEl('st-sel'),m=stSel&&stMember(stSel);
+  if(!m){bar.className='st-sel';bar.innerHTML='';stSel=null;return;}
+  const g=stGuest(stSel.g),c=seatColors();
+  bar.className='st-sel on';
+  bar.innerHTML=`<span class="who">${esc(g.name)}${g.members.length>1?' '+(stSel.i+1)+'/'+g.members.length:''}${m.k==='c'?'(小孩)':''}</span><span>${seated(m)?'目前在第 '+esc(m.t)+' 桌':'目前未排'}。點空位或別人的座位就會移過去或互換。</span>`+
+    [['v','素食',c.veg],['ch','兒童椅',c.chair],['w','兒童餐具',c.ware]].map(([f,n,col])=>`<button class="st-tg ${m[f]?'on':''}" style="${m[f]?'background:'+col:''}" data-flag="${f}">${n}</button>`).join('')+
+    (seated(m)?`<button class="btn btn-g btn-s" data-act="unplace">取消排位</button>`:'')+
+    `<button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(g.note?`<span style="font-size:12px;color:var(--text2)">備註:${esc(g.note)}</span>`:'');
+}
+function stRenderTabs(){
+  const ps=stPeople(),un=ps.filter(p=>!seated(p.m)).length;
+  stEl('st-tabs').innerHTML=[['un','未排 '+un],['pl','已排 '+(ps.length-un)],['all','全部 '+ps.length]].map(([k,n])=>`<button class="st-tab ${stTab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+}
+function stChip(p){
+  const c=seatColors(),m=p.m,pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
+  const side=sideOf(p.g.inv)==='bride'?'var(--bride)':sideOf(p.g.inv)==='groom'?'var(--groom)':'var(--border2)';
+  return `<span class="st-chip ${pk?'pick':''}" draggable="true" data-g="${p.id}" data-i="${p.i}" style="${pk?'':'border-color:'+side}">`+
+    `${m.k==='c'?'童 ':''}${p.n>1?(p.i+1)+'/'+p.n:'本人'}`+
+    (m.v?`<span class="mk" style="background:${c.veg}" title="素食"></span>`:'')+(m.ch?`<span class="mk" style="background:${c.chair}" title="兒童椅"></span>`:'')+(m.w?`<span class="mk" style="background:${c.ware}" title="兒童餐具"></span>`:'')+
+    (seated(m)?`<span class="tn">桌${esc(m.t)}</span>`:'')+`</span>`;
+}
+function stRenderList(){
+  const list=stEl('st-list'),keep=list.scrollTop;
+  const gs=stGuests();
+  if(!gs.length){list.innerHTML='<div class="st-empty">還沒有確認出席的賓客。到「賓客名單」把出席狀態改成確認出席,或按「匯入 Excel」。</div>';return;}
+  const q=stQuery.trim().toLowerCase();let html='',last=null;
+  sortedGuests().forEach(g=>{
+    if(g.rsvp!=='yes'||!Array.isArray(g.members)||!g.members.length)return;
+    const ps=g.members.map((m,i)=>({id:g.id,i,g,m,n:g.members.length}));
+    const vis=ps.filter(p=>stTab==='all'||(stTab==='un'?!seated(p.m):seated(p.m)));
+    if(!vis.length)return;
+    if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
+    if(g.inv!==last){html+=`<div class="st-sec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
+    const side=sideOf(g.inv)==='bride'?'var(--bride)':sideOf(g.inv)==='groom'?'var(--groom)':'var(--text3)';
+    html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span></div>`+
+      (g.note?`<div class="st-note">${esc(g.note)}</div>`:'')+`<div class="st-chips">${vis.map(stChip).join('')}</div></div>`;
+  });
+  list.innerHTML=html||`<div class="st-empty">${stTab==='un'?'全部都排好了':'沒有符合的賓客'}</div>`;
+  list.scrollTop=keep;
+}
+function stRenderTables(){
+  const cv=stEl('st-canvas'),sm=stSeatMap(),R=88,cx=120,cy=124;
+  const tabs=sortTables(db.tables||[]);
+  let html='<div class="st-tables">';
+  tabs.forEach(t=>{
+    let n=0,v=0,ch=0,w=0,seats='';
+    for(let s=0;s<SEATS;s++){
+      const ang=(-90+s*36)*Math.PI/180,x=cx+R*Math.cos(ang),y=cy+R*Math.sin(ang),pos=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
+      const p=sm.get(t+'|'+s);
+      if(!p){seats+=`<div class="st-seat" style="${pos}" data-t="${esc(t)}" data-s="${s}" aria-label="第${esc(t)}桌 座位${s+1} 空位"></div>`;continue;}
+      n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
+      const pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
+      seats+=`<div class="st-seat f ${sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.g.note?'|'+p.g.note:''))}">`+
+        `<span class="sn">${esc(Array.from(p.g.name).slice(0,3).join(''))}</span>`+(p.n>1?`<span class="ix">${p.i+1}/${p.n}</span>`:'')+
+        (p.m.k==='c'?'<span class="kid">童</span>':'')+(p.m.ch?'<span class="d1"></span>':'')+(p.m.w?'<span class="d2"></span>':'')+`</div>`;
+    }
+    const c=seatColors();
+    html+=`<div class="st-tbl ${n===SEATS?'full':''}" data-tbl="${esc(t)}"><div class="st-disc" data-disc="${esc(t)}"><div class="tn">${t==='主'?'主桌':esc(t)}</div><div class="tc">${n}/${SEATS}</div></div>${seats}`+
+      `<div class="st-tfoot">${v?`<i><span class="mk" style="background:${c.veg}"></span>素${v}</i>`:''}${ch?`<i><span class="mk" style="background:${c.chair}"></span>椅${ch}</i>`:''}${w?`<i><span class="mk" style="background:${c.ware}"></span>具${w}</i>`:''}${n===0?`<i><button class="btn btn-g btn-s" data-deltbl="${esc(t)}">刪除空桌</button></i>`:''}</div></div>`;
+  });
+  html+=`<button class="st-add" data-act="addtbl">+ 新增一桌</button></div>`;
+  cv.innerHTML=html;
+}
+
+/* events */
+(function(){
+  const root=stEl('tab-seating');
+  root.addEventListener('click',e=>{
+    const t=e.target;
+    const tb=t.closest('[data-tab]');if(tb){stTab=tb.dataset.tab;stRender();return;}
+    const act=t.closest('[data-act]');
+    if(act){
+      const a=act.dataset.act;
+      if(a==='desel'){stSel=null;stRender();}
+      else if(a==='unplace'&&stSel){const s=stSel;stSel=null;stPlace(s,null);}
+      else if(a==='addtbl'){const ns=(db.tables||[]).map(Number).filter(x=>!isNaN(x));db.tables=(db.tables||[]).concat([String((ns.length?Math.max(...ns):0)+1)]);stRender();save();}
+      return;
+    }
+    const fl=t.closest('[data-flag]');if(fl){stToggle(fl.dataset.flag);return;}
+    const dt=t.closest('[data-deltbl]');if(dt){db.tables=(db.tables||[]).filter(x=>x!==dt.dataset.deltbl);stRender();save();return;}
+    const seat=t.closest('.st-seat');
+    if(seat){
+      const tbl=seat.dataset.t,s=+seat.dataset.s;
+      if(stSel){
+        if(seat.dataset.g&&String(stSel.g)===seat.dataset.g&&stSel.i===+seat.dataset.i){stSel=null;stRender();return;}
+        const src=stSel;stSel=null;stPlace(src,{t:tbl,s});
+      }else if(seat.dataset.g){stSel={g:seat.dataset.g,i:+seat.dataset.i};stRender();}
+      return;
+    }
+    const disc=t.closest('[data-disc]');
+    if(disc&&stSel){const f=stFirstFree(disc.dataset.disc);if(f<0){stToast('這桌滿了');return;}const src=stSel;stSel=null;stPlace(src,{t:disc.dataset.disc,s:f});return;}
+    const chip=t.closest('.st-chip');
+    if(chip){const r={g:chip.dataset.g,i:+chip.dataset.i};stSel=(stSel&&String(stSel.g)===r.g&&stSel.i===r.i)?null:r;stRender();return;}
+  });
+  root.addEventListener('change',e=>{
+    const c=e.target.closest('[data-col]');
+    if(c){db.seatColors=Object.assign({},seatColors(),{[c.dataset.col]:c.value});applySeatColors();stRender();save();}
+  });
+  root.addEventListener('dragstart',e=>{
+    const el=e.target.closest&&e.target.closest('[data-grp],[data-g]');if(!el)return;
+    stDragging=true;
+    stDrag=el.dataset.grp?{type:'grp',g:el.dataset.grp}:{type:'p',g:el.dataset.g,i:+el.dataset.i};
+    try{e.dataTransfer.setData('text/plain','seat');e.dataTransfer.effectAllowed='move';}catch(_){}
+  });
+  document.addEventListener('dragend',()=>{
+    if(!stDrag)return;
+    stDragging=false;stDrag=null;
+    root.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+    stPending=false;stRender();
+  });
+  root.addEventListener('dragover',e=>{
+    if(!stDrag)return;
+    const z=e.target.closest('.st-seat,.st-tbl,.st-list');if(!z)return;
+    e.preventDefault();
+    root.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+    const s=e.target.closest('.st-seat'),tb=e.target.closest('.st-tbl');
+    if(s&&stDrag.type==='p')s.classList.add('over');else if(tb)tb.classList.add('over');
+  });
+  root.addEventListener('drop',e=>{
+    if(!stDrag)return;e.preventDefault();
+    const d=stDrag;stDrag=null;stDragging=false;stSel=null;
+    const seat=e.target.closest('.st-seat'),tbl=e.target.closest('.st-tbl'),list=e.target.closest('.st-list');
+    if(d.type==='p'){
+      if(seat)stPlace(d,{t:seat.dataset.t,s:+seat.dataset.s});
+      else if(tbl){const t=tbl.dataset.tbl,f=stFirstFree(t);if(f<0)stToast('這桌滿了');else stPlace(d,{t,s:f});}
+      else if(list)stPlace(d,null);
+    }else{
+      if(tbl)stPlaceGroup(d.g,tbl.dataset.tbl);
+      else if(seat)stPlaceGroup(d.g,seat.dataset.t);
+      else if(list){const g=stGuest(d.g);if(g){g.members.forEach(m=>{m.t='';m.s=-1;});stSave([d.g]);}}
+    }
+    stRender();
+  });
+})();
+function stExport(){
+  const lines=['姓名\t桌次\t人數'];
+  sortedGuests().forEach(g=>{
+    if(g.rsvp!=='yes')return;
+    const ts=[...new Set((g.members||[]).filter(seated).map(m=>m.t))];
+    lines.push([g.name,ts.join('、'),(g.members||[]).length].join('\t'));
+  });
+  openModal('匯出桌次',`<p style="margin-bottom:8px;font-size:12px;color:var(--text2)">按「複製」後貼到統計表的「桌次」欄(照姓名對)。一家人分在不同桌時,桌號用「、」分開。</p><textarea id="st-tsv" readonly style="min-height:200px;font-size:12px">${esc(lines.join('\n'))}</textarea>`,async()=>{
+    try{await navigator.clipboard.writeText(lines.join('\n'));stToast('已複製');}catch(_){stToast('請手動全選複製');}
+  });
+  stEl('modal-save').textContent='複製';
 }
 
 // ═══ CALENDAR ══════════════════════════════════════════
@@ -1384,7 +1900,7 @@ async function delEv(id){
   db.events=db.events.filter(e=>e.id!==id);renderCal();if(selD)showEvP(selD);await save();
 }
 
-function renderAll(){renderTodos();renderExps();renderVendors();renderGuests();renderCal();}
+function renderAll(){renderTodos();renderExps();renderVendors();renderGuests();renderCal();stRender();}
 loadData();
 </script>
 </body>
