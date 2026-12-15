@@ -240,6 +240,10 @@ textarea{resize:vertical;min-height:52px}
 .st-disc .tc{font-size:12px;color:var(--text3);margin-top:3px}
 .st-ren{margin-top:5px;border:none;background:transparent;color:var(--text3);font-size:11px;cursor:pointer;font-family:inherit;padding:2px 6px;border-radius:8px}
 .st-ren:hover{background:var(--bg);color:var(--accent)}
+.st-tbl.vegt .st-disc{background:color-mix(in srgb,var(--veg) 42%,var(--bg))}
+.st-tveg{border:1px solid var(--border2);background:var(--bg);border-radius:999px;font-size:11px;padding:1px 8px;cursor:pointer;color:var(--text3);font-family:inherit}
+.st-tbl.vegt .st-tveg{background:var(--veg);border-color:var(--veg);color:#fff}
+.st-seat .nz{font-size:9px;color:var(--accent);max-width:40px;overflow:hidden;white-space:nowrap}
 .st-tbl.full .st-disc .tc{color:var(--accent);font-weight:500}
 .st-seat{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px dashed var(--border2);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;padding:0}
 .st-seat.f{border-style:solid;background:var(--bg);cursor:grab;user-select:none}
@@ -1326,14 +1330,14 @@ function ensureGuests(){
     if(!g.inv)g.inv='雙方';
     if(!g.rsvp)g.rsvp='pending';
   });
-  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4'};
+  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4',bride:'#c46a86',groom:'#4f7fb0'};
   if(!Array.isArray(db.tables))db.tables=[];
   if(!db.tOrd){db.tables=sortTables(db.tables);db.tOrd=1;}
   if(!db.t1m){db.t1m=1;mergeT1();}
   if(!db.fpInit){db.fpInit=1;const set=new Set(db.tables);['主'].concat(Array.from({length:24},(_,i)=>String(i+2))).forEach(x=>set.add(x));db.tables=sortTables([...set]);}
 }
-function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4'},db.seatColors||{});}
-function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);}
+function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4',bride:'#c46a86',groom:'#4f7fb0'},db.seatColors||{});}
+function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);r.setProperty('--bride',c.bride);r.setProperty('--groom',c.groom);}
 function invSelect(cur){return INV.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');}
 function guestPeople(g){return num0(g.adults)+num0(g.kids);}
 
@@ -1632,8 +1636,8 @@ function stRenderTop(){
     `<label><input type="color" data-col="chair" value="${c.chair}" aria-label="兒童椅顏色">兒童椅(右上點)</label>`+
     `<label><input type="color" data-col="ware" value="${c.ware}" aria-label="兒童餐具顏色">兒童餐具(右下點)</label>`+
     `<label><input type="color" data-col="bp" value="${c.bp}" aria-label="新娘父母顏色">新娘父母(外框)</label>`+
-    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--bride)"></span>新娘</span>`+
-    `<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><span class="sw" style="border-color:var(--groom)"></span>新郎方</span>`;
+    `<label><input type="color" data-col="bride" value="${c.bride}" aria-label="新娘顏色">新娘(外框)</label>`+
+    `<label><input type="color" data-col="groom" value="${c.groom}" aria-label="新郎顏色">新郎(外框)</label>`;
 }
 function stRenderSel(){
   const bar=stEl('st-sel'),m=stSel&&stMember(stSel);
@@ -1709,12 +1713,13 @@ function stTblHTML(t,sm,style){
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
       const pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
       seats+=`<div class="st-seat f ${p.g.inv==='新娘父母'?'bp':sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
-        `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:'')+(p.m.nt?'<span class="nt">註</span>':'')+
+        `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+((p.m.nt||p.g.note)?`<span class="nz">${esc(Array.from(p.m.nt||p.g.note).slice(0,3).join(''))}</span>`:(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:''))+(p.m.nt?'<span class="nt">註</span>':'')+
         (p.m.k==='c'?'<span class="kid">童</span>':'')+(p.m.ch?'<span class="d1"></span>':'')+(p.m.w?'<span class="d2"></span>':'')+`</div>`;
     }
     const c=seatColors();
-    return `<div class="st-tbl ${n===SEATS?'full':''}" data-tbl="${esc(t)}"${style?` style="${style}"`:''}><div class="st-disc" data-disc="${esc(t)}" draggable="true" title="按住拖曳:拖到另一桌=兩桌互換,拖到空白處=移動"><div class="tn">${t==='主'?'主桌':esc(t)}</div><div class="tc">${n}/${SEATS}</div><button class="st-ren" data-ren="${esc(t)}" aria-label="改桌號">✎ 改桌號</button></div>${seats}`+
-      `<div class="st-tfoot">${v?`<i><span class="mk" style="background:${c.veg}"></span>素${v}</i>`:''}${ch?`<i><span class="mk" style="background:${c.chair}"></span>椅${ch}</i>`:''}${w?`<i><span class="mk" style="background:${c.ware}"></span>具${w}</i>`:''}${n===0?`<i><button class="btn btn-g btn-s" data-deltbl="${esc(t)}">刪除空桌</button></i>`:''}</div></div>`;
+    const vt=db.tveg&&db.tveg[t];
+    return `<div class="st-tbl ${n===SEATS?'full':''}${vt?' vegt':''}" data-tbl="${esc(t)}"${style?` style="${style}"`:''}><div class="st-disc" data-disc="${esc(t)}" draggable="true" title="按住拖曳:拖到另一桌=兩桌互換,拖到空白處=移動"><div class="tn">${t==='主'?'主桌':esc(t)}</div><div class="tc">${n}/${SEATS}</div><button class="st-ren" data-ren="${esc(t)}" aria-label="改桌號">✎ 改桌號</button></div>${seats}`+
+      `<div class="st-tfoot"><i><button class="st-tveg" data-tveg="${esc(t)}" title="標成素食桌,桌子會換成素食顏色">${vt?'✓ ':''}素食桌</button></i>${v?`<i><span class="mk" style="background:${c.veg}"></span>素${v}</i>`:''}${ch?`<i><span class="mk" style="background:${c.chair}"></span>椅${ch}</i>`:''}${w?`<i><span class="mk" style="background:${c.ware}"></span>具${w}</i>`:''}${n===0?`<i><button class="btn btn-g btn-s" data-deltbl="${esc(t)}">刪除空桌</button></i>`:''}</div></div>`;
 }
 function stRenderTables(){
   const cv=stEl('st-canvas'),sm=stSeatMap(),tabs=(db.tables||[]).slice();
@@ -1757,7 +1762,8 @@ function stRenderTables(){
     }
     const rn=t.closest('[data-ren]');if(rn){stRename(rn.dataset.ren);return;}
     const fl=t.closest('[data-flag]');if(fl){stToggle(fl.dataset.flag);return;}
-    const dt=t.closest('[data-deltbl]');if(dt){db.tables=(db.tables||[]).filter(x=>x!==dt.dataset.deltbl);stRender();save();return;}
+    const tv=t.closest('[data-tveg]');if(tv){const k=tv.dataset.tveg;if(!db.tveg)db.tveg={};if(db.tveg[k])delete db.tveg[k];else db.tveg[k]=1;stRender();save();return;}
+    const dt=t.closest('[data-deltbl]');if(dt){db.tables=(db.tables||[]).filter(x=>x!==dt.dataset.deltbl);if(db.tveg)delete db.tveg[dt.dataset.deltbl];stRender();save();return;}
     const seat=t.closest('.st-seat');
     if(seat){
       const tbl=seat.dataset.t,s=+seat.dataset.s;
@@ -1848,6 +1854,7 @@ function stRename(old){
     if(!db.tpos)db.tpos={};
     if(swap){const a=fpPos(old),b=fpPos(nv);db.tpos[nv]={x:a.x,y:a.y};db.tpos[old]={x:b.x,y:b.y};}
     else{db.tpos[nv]=fpPos(old);delete db.tpos[old];}
+    db.tveg=db.tveg||{};{const a=!!db.tveg[old],b=!!db.tveg[nv];delete db.tveg[old];delete db.tveg[nv];if(a)db.tveg[nv]=1;if(swap&&b)db.tveg[old]=1;}
     db.tables=(db.tables||[]).map(x=>x===old?nv:(swap&&x===nv?old:x));
     (db.guests||[]).forEach(g=>{(g.members||[]).forEach(m=>{if(m.t===old)m.t=nv;else if(swap&&m.t===nv)m.t=old;});syncTable(g);});
     stRender();renderGuests();await save();
@@ -1881,7 +1888,7 @@ function stXlsx(){
     const nts=ms.map((m,i)=>m.nt?(m.nm||(g.name+(ms.length>1?' '+(i+1)+'/'+ms.length:'')))+':'+m.nt:'').filter(Boolean).join(';');
     rows1.push([g.name,g.inv||'',g.rel||'',rt[g.rsvp]||'待回覆',num0(g.adults),num0(g.kids),g.rsvp==='yes'?ts.join('、'):'',num0(g.veg),num0(g.chair),num0(g.ware),g.note||'',names,nts]);
   });
-  const sm=stSeatMap(),rows2=[['桌次','座位','姓名','所屬賓客','大人/小孩','素食','兒童椅','兒童餐具','這位備註','整筆備註']],rows3=[['桌次','已坐人數','素食','兒童椅','兒童餐具']];
+  const sm=stSeatMap(),rows2=[['桌次','座位','姓名','所屬賓客','大人/小孩','素食','兒童椅','兒童餐具','這位備註','整筆備註']],rows3=[['桌次','已坐人數','素食','兒童椅','兒童餐具','素食桌']];
   tabs.forEach(t=>{
     let n=0,v=0,ch=0,w=0;
     for(let s=0;s<SEATS;s++){
@@ -1889,7 +1896,7 @@ function stXlsx(){
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
       rows2.push([t,s+1,stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'']);
     }
-    rows3.push([t,n,v,ch,w]);
+    rows3.push([t,n,v,ch,w,(db.tveg&&db.tveg[t])?'是':'']);
   });
   const un=stPeople().filter(p=>!seated(p.m));
   if(un.length){rows2.push([]);un.forEach(p=>rows2.push(['未排','',stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'']));}
@@ -1897,7 +1904,7 @@ function stXlsx(){
   const add=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name);};
   add(rows1,'賓客桌次',[24,10,12,8,6,6,10,6,6,8,30,26,30]);
   add(rows2,'各桌名單',[8,6,22,24,10,6,6,8,24,30]);
-  add(rows3,'桌次統計',[8,10,6,8,8]);
+  add(rows3,'桌次統計',[8,10,6,8,8,8]);
   const d=new Date(),p2=n=>String(n).padStart(2,'0');
   XLSX.writeFile(wb,'座位表_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'.xlsx');
 }
