@@ -270,6 +270,9 @@ textarea{resize:vertical;min-height:52px}
 .st-fpo{position:relative}
 .st-floor{position:absolute;left:0;top:0;transform-origin:0 0}
 .st-floor .st-tbl{position:absolute}
+.fp-gx,.fp-gy{position:absolute;pointer-events:none;z-index:5;border:0 dashed var(--accent);display:none}
+.fp-gx{top:0;bottom:0;border-left-width:2px;width:0}
+.fp-gy{left:0;right:0;border-top-width:2px;height:0}
 .fp-d{position:absolute;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text3);display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:34px;white-space:nowrap}
 .st-tfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--text3);min-height:18px}
 .st-tfoot i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
@@ -1684,6 +1687,18 @@ function fpPos(t){
   const unk=(db.tables||[]).filter(x=>!(db.tpos&&db.tpos[x])&&!FP_POS[x]),k=Math.max(0,unk.indexOf(t));
   return{x:70+(k%5)*95,y:790+Math.floor(k/5)*95};
 }
+function fpSnap(t,x,y){
+  const TH=10;let gx=null,gy=null;
+  (db.tables||[]).forEach(o=>{if(o===t)return;const p=fpPos(o);
+    if(gx===null&&Math.abs(p.x-x)<TH){x=p.x;gx=p.x;}
+    if(gy===null&&Math.abs(p.y-y)<TH){y=p.y;gy=p.y;}});
+  return{x:Math.round(x),y:Math.round(y),gx,gy};
+}
+function fpPoint(e,d){
+  const fl=stEl('st-floor');if(!fl||!d)return null;
+  const rc=fl.getBoundingClientRect(),z=stZ/100;
+  return{x:(e.clientX-(d.ox||0)-rc.left)/z/FPF,y:(e.clientY-(d.oy||0)-rc.top)/z/FPF};
+}
 function stTblHTML(t,sm,style){
   const R=88,cx=120,cy=124;
     let n=0,v=0,ch=0,w=0,seats='';
@@ -1766,7 +1781,7 @@ function stRenderTables(){
   });
   root.addEventListener('dragstart',e=>{
     const dc=e.target.closest&&e.target.closest('[data-disc]');
-    if(dc){stDragging=true;stDrag={type:'tbl',t:dc.dataset.disc};try{e.dataTransfer.setData('text/plain','tbl');e.dataTransfer.effectAllowed='move';}catch(_){}return;}
+    if(dc){stDragging=true;const rc=dc.getBoundingClientRect();stDrag={type:'tbl',t:dc.dataset.disc,ox:e.clientX-(rc.left+rc.width/2),oy:e.clientY-(rc.top+rc.height/2)};try{e.dataTransfer.setData('text/plain','tbl');e.dataTransfer.effectAllowed='move';}catch(_){}return;}
     const el=e.target.closest&&e.target.closest('[data-grp],[data-g]');if(!el)return;
     stDragging=true;
     stDrag=el.dataset.grp?{type:'grp',g:el.dataset.grp}:{type:'p',g:el.dataset.g,i:+el.dataset.i};
@@ -1782,6 +1797,16 @@ function stRenderTables(){
     if(!stDrag)return;
     const z=e.target.closest('.st-seat,.st-tbl,.st-list,.st-floor');if(!z)return;
     e.preventDefault();
+    if(stDrag.type==='tbl'&&stView==='fp'){
+      const fl=stEl('st-floor'),pt=fpPoint(e,stDrag);
+      if(fl&&pt){
+        const sp=fpSnap(stDrag.t,pt.x,pt.y);
+        let gx=fl.querySelector('.fp-gx'),gy=fl.querySelector('.fp-gy');
+        if(!gx){gx=document.createElement('div');gx.className='fp-gx';fl.appendChild(gx);gy=document.createElement('div');gy.className='fp-gy';fl.appendChild(gy);}
+        gx.style.display=sp.gx!==null?'block':'none';gx.style.left=(sp.gx*FPF)+'px';
+        gy.style.display=sp.gy!==null?'block':'none';gy.style.top=(sp.gy*FPF)+'px';
+      }
+    }
     root.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
     const s=e.target.closest('.st-seat'),tb=e.target.closest('.st-tbl');
     if(s&&stDrag.type==='p')s.classList.add('over');else if(tb)tb.classList.add('over');
@@ -1794,7 +1819,7 @@ function stRenderTables(){
       const tg=e.target.closest('.st-disc,.st-seat'),other=tg&&tg.closest('.st-tbl');
       if(!db.tpos)db.tpos={};
       if(other&&other.dataset.tbl!==d.t){const a=fpPos(d.t),b=fpPos(other.dataset.tbl);db.tpos[d.t]={x:b.x,y:b.y};db.tpos[other.dataset.tbl]={x:a.x,y:a.y};const ia=db.tables.indexOf(d.t),ib=db.tables.indexOf(other.dataset.tbl);if(ia>=0&&ib>=0){const x=db.tables[ia];db.tables[ia]=db.tables[ib];db.tables[ib]=x;}save();}
-      else{const fl=stEl('st-floor');if(fl){const rc=fl.getBoundingClientRect(),z=stZ/100;db.tpos[d.t]={x:Math.round((e.clientX-rc.left)/z/FPF),y:Math.round((e.clientY-rc.top)/z/FPF)};save();}}
+      else{const pt=fpPoint(e,d);if(pt){const sp=fpSnap(d.t,pt.x,pt.y);db.tpos[d.t]={x:sp.x,y:sp.y};save();}}
       stRender();return;
     }
     if(d.type==='tbl'){
