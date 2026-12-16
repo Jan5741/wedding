@@ -427,8 +427,8 @@ textarea{resize:vertical;min-height:52px}
 <div id="tab-budget" class="tab">
   <div class="card">
     <div class="bg2">
-      <div class="bs pd"><div class="bl">已付</div><div class="ba" id="b-paid">$0</div></div>
       <div class="bs up"><div class="bl">待付</div><div class="ba" id="b-unpaid">$0</div></div>
+      <div class="bs pd"><div class="bl">已付</div><div class="ba" id="b-paid">$0</div></div>
     </div>
     <div class="bt">費用合計<strong id="b-total">$0</strong></div>
   </div>
@@ -1224,7 +1224,8 @@ function renderExps(){
   document.getElementById('b-total').textContent='$'+(tp+tu).toLocaleString();
   const list=document.getElementById('e-list');
   if(!db.exps.length){list.innerHTML='<div class="empty"><div class="em">💵</div>還沒有費用</div>';return;}
-  list.innerHTML=db.exps.map(e=>{
+  const sorted=db.exps.slice().sort((x,y)=>((y.unpaid||0)>0)-((x.unpaid||0)>0));
+  list.innerHTML=sorted.map(e=>{
     const p=e.paid||0,u=e.unpaid||0;
     const vc=e.vid?vcolor(e.vid):null;
     const fc=getFiles(e.id).length;
