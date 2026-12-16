@@ -8,12 +8,12 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#efefec;--border:#e8e8e4;--border2:#d0cfc8;
-  --text:#18181b;--text2:#52525b;--text3:#a1a1aa;
-  --accent:#7c6ff7;--accent-l:#f0effe;--green:#16a34a;--green-l:#f0fdf4;--red:#dc2626;
+  --bg:#ffffff;--bg2:#f5f7f8;--bg3:#e9edf1;--border:#dfe4ea;--border2:#c6cfd9;
+  --text:#1f2d3d;--text2:#4f5f70;--text3:#8a97a6;
+  --accent:#263f56;--accent-l:#e9eef3;--green:#16a34a;--green-l:#f0fdf4;--red:#dc2626;
   --shadow:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.06);--r:14px;--r2:8px;
 }
-body{font-family:'Noto Sans TC',sans-serif;background:var(--bg2);color:var(--text);font-size:14px;min-height:100vh}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
 /* SIDEBAR */
 #ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:199}
 #ov.on{display:block}
@@ -137,7 +137,7 @@ textarea{resize:vertical;min-height:52px}
 .cc{background:var(--bg);min-height:80px;padding:5px;cursor:pointer;transition:background .1s;position:relative}
 .cc:hover{background:var(--bg2)}.cc.oth{background:var(--bg2)}.cc.oth .cn{color:var(--text3)}
 .cc.tod .cn{background:var(--accent);color:#fff;border-radius:50%}.cc.sel{background:var(--accent-l)}
-.cc.wed{background:#fdf4ff}.cc.reg{background:var(--green-l)}
+.cc.wed{background:#eef2f6}.cc.reg{background:var(--green-l)}
 .cn{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;margin-bottom:2px}
 .ep{font-size:9px;padding:1px 5px;border-radius:4px;color:#fff;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
 .ep.tp{background:var(--green)}
@@ -189,7 +189,7 @@ textarea{resize:vertical;min-height:52px}
   .chips{gap:3px}.chip{font-size:9px;padding:3px 6px}
 }
 /* GUEST + SEATING */
-:root{--veg:#3f9d4f;--chair:#e08a1e;--ware:#2b7bd8;--bride:#c46a86;--bp:#8e5cc4;--groom:#4f7fb0}
+:root{--veg:#3f9d4f;--chair:#d9902a;--ware:#5f8a8e;--bride:#c99a5b;--bp:#7a5a35;--groom:#4a6f8c}
 .content.wide{max-width:none}
 .gsub{font-size:12px;color:var(--text2);text-align:center;margin:-4px 0 14px}
 .gtool{padding:12px 14px}
@@ -286,6 +286,33 @@ textarea{resize:vertical;min-height:52px}
   .st-main{grid-template-columns:1fr}
   .st-side{position:static;max-height:46vh}
   .st-leg{margin-left:0}
+}
+
+/* THEME: navy + tan */
+.topbar{background:var(--accent);border-bottom:none;height:56px}
+.tb-title{font-family:'Noto Sans TC',sans-serif;font-weight:700;font-size:17px;color:#fff;letter-spacing:.3px}
+.hbg{color:#fff}.hbg:hover{background:rgba(255,255,255,.14)}
+.topbar .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+.topbar .chip:hover{border-color:#fff;color:#fff}
+.topbar .chip-cd{color:#ffd9a0}
+.sb-nav::before{content:'WORKSPACE';display:block;font-size:11px;letter-spacing:1px;color:var(--text3);padding:6px 12px 10px}
+#sb{background:var(--bg2)}
+.sb-btn.on{background:var(--accent);color:#fff;font-weight:500}
+.sb-btn:hover{background:var(--bg3)}
+.sb-btn.on:hover{background:var(--accent)}
+.sb-d{background:var(--bg)}
+.sb-logo{display:none}
+.card,.gst,.st-top{box-shadow:none}
+.tag.nt{background:#f8efdc;color:#8a5d1f}
+.tag.cat{background:#e9eef3;color:#263f56}
+.vs-p{background:#f8efdc;color:#8a5d1f}
+.bs.up{background:#fbf5e8}.bs.up .ba{color:#8a5d1f}
+@media(min-width:1000px){
+  #sb{left:0;top:56px;height:calc(100vh - 56px);width:220px;z-index:90}
+  #ov{display:none!important}
+  .hbg{display:none}
+  body{padding-left:220px}
+  .topbar{margin-left:-220px;padding-left:20px}
 }
 </style>
 </head>
@@ -523,8 +550,8 @@ textarea{resize:vertical;min-height:52px}
 const FB='https://wedding-94cc0-default-rtdb.asia-southeast1.firebasedatabase.app';
 const LKEY='wedding-v10';
 const FKEY='wedding-files-v10'; // separate localStorage key for files
-const EVC=['#b8956a','#6a9e72','#5b8fa8','#a67cb8','#c0715a','#6b9b8e','#b87a5b','#9e8a5b','#7a6ea8','#5b8a6b'];
-const VCS=['#b8956a','#6a9e72','#5b8fa8','#a67cb8','#c0715a','#6b9b8e','#e8a87c','#9e8a5b','#7a6ea8','#5b8a6b','#c9a84c','#8b5e52'];
+const EVC=['#263f56','#4a6f8c','#8fb0c9','#5d6b7e','#b17b31','#c99a5b','#d9bf94','#7a5a35','#5f8a8e','#a8634a'];
+const VCS=['#263f56','#4a6f8c','#8fb0c9','#5d6b7e','#b17b31','#c99a5b','#d9bf94','#7a5a35','#5f8a8e','#a8634a','#3d5a78','#a39382'];
 const DCATS=['場地','婚紗','餐飲','攝影','花藝','喜帖','蜜月','其他'];
 const DTYPES=['場地','婚紗','攝影','錄影','花藝','餐飲','喜帖','主持人','其他'];
 
@@ -865,12 +892,20 @@ async function loadData(){
   },15000);
 }
 
+const PALMAP={'#b8956a':'#c99a5b','#6a9e72':'#5f8a8e','#5b8fa8':'#4a6f8c','#a67cb8':'#5d6b7e','#c0715a':'#b17b31','#6b9b8e':'#8fb0c9','#b87a5b':'#d9bf94','#e8a87c':'#d9bf94','#9e8a5b':'#c99a5b','#7a6ea8':'#263f56','#5b8a6b':'#7a5a35','#c9a84c':'#3d5a78','#8b5e52':'#a39382'};
+function palV2(){
+  if(db.palV2)return;db.palV2=1;
+  (db.events||[]).forEach(e=>{const k=(e.color||'').toLowerCase();if(PALMAP[k])e.color=PALMAP[k];});
+  const old={chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4',bride:'#c46a86',groom:'#4f7fb0'},nw={chair:'#d9902a',ware:'#5f8a8e',bp:'#7a5a35',bride:'#c99a5b',groom:'#4a6f8c'};
+  if(db.seatColors)Object.keys(old).forEach(k=>{if(db.seatColors[k]&&db.seatColors[k].toLowerCase()===old[k])db.seatColors[k]=nw[k];});
+}
 function migrate(){
   if(!db.todos)db.todos=[];
   if(!db.vendors)db.vendors=[];
   if(!db.guests)db.guests=[];
   if(!db.events)db.events=[];
   ensureGuests();
+  palV2();
   // read old 'expenses' field if 'exps' missing
   if((!db.exps||!db.exps.length)&&db.expenses&&db.expenses.length){
     db.exps=[...db.expenses];
@@ -893,9 +928,9 @@ function migrate(){
 // ═══ SEED DATA ═════════════════════════════════════════
 const SEED={
   wDate:'2027-01-17',rDate:'2027-01-11',cats:[...DCATS],events:[
-    {id:9001,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#b8956a',start:'12:30',end:'22:29',note:'Ooh la love'},
-    {id:9002,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#6a9e72',start:'14:00',end:'',note:'暖法菓子'},
-    {id:9003,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#5b8fa8',start:'15:30',end:'',note:'But'},
+    {id:9001,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#c99a5b',start:'12:30',end:'22:29',note:'Ooh la love'},
+    {id:9002,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#5f8a8e',start:'14:00',end:'',note:'暖法菓子'},
+    {id:9003,date:'2026/06/13',text:'試喜餅',type:'vendor',color:'#4a6f8c',start:'15:30',end:'',note:'But'},
   ],
   todos:[
     {id:1001,text:'喜餅',cat:'其他',due:'',pri:'',done:false,note:''},
@@ -1116,8 +1151,8 @@ function renderVendors(){
             <div class="is">
               <span class="vs vs-${v.status==='confirmed'?'c':v.status==='pending'?'p':'x'}">${sl[v.status]}</span>
               ${v.paid?`<span style="font-size:10px;color:var(--green)">✅ $${v.paid.toLocaleString()}</span>`:''}
-              ${v.unpaid?`<span style="font-size:10px;color:var(--accent)">⏳ $${v.unpaid.toLocaleString()}</span>`:''}
-              ${v.note?`<span class="tag" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.note.slice(0,18))}</span>`:''}
+              ${v.unpaid?`<span style="font-size:10px;color:#9a6a26">⏳ $${v.unpaid.toLocaleString()}</span>`:''}
+              ${v.note?`<span class="tag nt" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.note.slice(0,18))}</span>`:''}
               ${fc?`<span class="tag">📎 ${fc}</span>`:''}
             </div>
           </div>
@@ -1198,10 +1233,10 @@ function renderExps(){
         <div class="ib">
           <div class="it">${esc(e.name)}${e.vid?'<span style="font-size:9px;color:var(--text3);margin-left:5px">🔗廠商</span>':''}</div>
           <div class="is">
-            <span class="tag">${e.cat}</span>
+            <span class="tag cat">${e.cat}</span>
             ${p?`<span style="font-size:10px;color:var(--green)">✅ $${p.toLocaleString()}</span>`:''}
-            ${u?`<span style="font-size:10px;color:var(--accent)">⏳ $${u.toLocaleString()}</span>`:''}
-            ${e.note?'<span class="tag">備注</span>':''}
+            ${u?`<span style="font-size:10px;color:#9a6a26">⏳ $${u.toLocaleString()}</span>`:''}
+            ${e.note?'<span class="tag nt">備注</span>':''}
             ${fc?`<span class="tag">📎 ${fc}</span>`:''}
           </div>
         </div>
@@ -1262,11 +1297,11 @@ function renderTodos(){
         <div class="ib" onclick="openTodo(${t.id})" style="cursor:pointer">
           <div class="it${t.done?' done':''}">${esc(t.text)}</div>
           <div class="is">
-            <span class="tag">${t.cat}</span>
+            <span class="tag cat">${t.cat}</span>
             ${t.due?`<span class="tag">📅 ${t.due}</span>`:''}
             ${t.pri==='u'?'<span class="tag urg">緊急</span>':''}
             ${t.done?'<span class="tag done-t">✓</span>':''}
-            ${t.note?'<span class="tag">備注</span>':''}
+            ${t.note?'<span class="tag nt">備注</span>':''}
             ${fc?`<span class="tag">📎 ${fc}</span>`:''}
           </div>
         </div>
@@ -1330,13 +1365,13 @@ function ensureGuests(){
     if(!g.inv)g.inv='雙方';
     if(!g.rsvp)g.rsvp='pending';
   });
-  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4',bride:'#c46a86',groom:'#4f7fb0'};
+  if(!db.seatColors)db.seatColors={veg:'#3f9d4f',chair:'#d9902a',ware:'#5f8a8e',bp:'#7a5a35',bride:'#c99a5b',groom:'#4a6f8c'};
   if(!Array.isArray(db.tables))db.tables=[];
   if(!db.tOrd){db.tables=sortTables(db.tables);db.tOrd=1;}
   if(!db.t1m){db.t1m=1;mergeT1();}
   if(!db.fpInit){db.fpInit=1;const set=new Set(db.tables);['主'].concat(Array.from({length:24},(_,i)=>String(i+2))).forEach(x=>set.add(x));db.tables=sortTables([...set]);}
 }
-function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#e08a1e',ware:'#2b7bd8',bp:'#8e5cc4',bride:'#c46a86',groom:'#4f7fb0'},db.seatColors||{});}
+function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#d9902a',ware:'#5f8a8e',bp:'#7a5a35',bride:'#c99a5b',groom:'#4a6f8c'},db.seatColors||{});}
 function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);r.setProperty('--bride',c.bride);r.setProperty('--groom',c.groom);}
 function invSelect(cur){return INV.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');}
 function guestPeople(g){return num0(g.adults)+num0(g.kids);}
@@ -1450,7 +1485,7 @@ function renderGuests(){
       <div class="ir" onclick="openGuest(${g.id})">
         <div class="ib">
           <div class="it">${esc(g.name)}${g.rel?`<span style="font-size:11px;color:var(--text3);margin-left:6px">${esc(g.rel)}</span>`:''}</div>
-          <div class="is">${guestTags(g)}${g.note?`<span class="tag" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.note)}</span>`:''}${fc?`<span class="tag">📎 ${fc}</span>`:''}</div>
+          <div class="is">${guestTags(g)}${g.note?`<span class="tag nt" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.note)}</span>`:''}${fc?`<span class="tag">📎 ${fc}</span>`:''}</div>
         </div>
         <button class="btn-x" onclick="event.stopPropagation();delGuest(${g.id})">✕</button>
       </div></div>`;
