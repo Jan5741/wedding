@@ -253,6 +253,15 @@ textarea{resize:vertical;min-height:52px}
 .st-seat.both{border-color:var(--text3)}
 .st-seat.v{background:color-mix(in srgb,var(--veg) 38%,var(--bg))}
 .st-seat.pick{box-shadow:0 0 0 3px var(--accent)}
+.st-seat.gh{box-shadow:0 0 0 3px var(--gc,#d6336c)}
+.st-seat .gdt{position:absolute;left:-3px;top:-3px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;z-index:2}
+.st-grps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;color:var(--text3)}
+.gchp{border:1.5px solid var(--border);background:var(--bg);border-radius:999px;padding:3px 11px 3px 8px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2);display:inline-flex;align-items:center;gap:5px}
+.gchp i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.gchp b{font-weight:500;color:var(--text3)}
+.gchp .ok{color:var(--green)}.gchp .w{color:#c0392b}
+.gchp.on{border-color:var(--accent);background:var(--accent-l)}
+.gtag{display:inline-block;color:#fff;border-radius:999px;font-size:10px;padding:1px 7px;margin-left:5px}
 .st-seat.over{outline:2px solid var(--accent)}
 .st-seat:not(.f):hover{border-color:var(--accent)}
 .st-seat .sn{font-weight:500;max-width:40px;overflow:hidden;white-space:nowrap}
@@ -530,6 +539,7 @@ textarea{resize:vertical;min-height:52px}
     <button class="btn btn-p btn-s" onclick="stXlsx()">匯出 Excel</button>
     <button class="btn btn-g btn-s" onclick="stExport()">複製桌次</button>
   </div>
+  <div class="st-grps" id="st-grps"></div>
   <div class="st-sel" id="st-sel"></div>
   <div class="st-main">
     <aside class="st-side">
@@ -1418,6 +1428,7 @@ function openGuest(id){
       <div class="f"><label>兒童餐具</label><input type="number" min="0" id="em-wr" ${n('ware')}></div>
       <div class="f"><label>桌次(在座位表排)</label><input value="${esc(g.table||'未排')}" disabled></div>
     </div>
+    <div class="fl" style="margin-top:8px"><div class="f"><label>同桌群組(要坐一起的填同一個名稱)</label><input id="em-grp" list="grp-dl2" value="${esc(g.grp||'')}" maxlength="20" placeholder="例:國泰保險那桌"><datalist id="grp-dl2">${grpOptions()}</datalist></div></div>
     <div class="fl" style="margin-top:8px"><div class="f"><label>備註</label><textarea id="em-note">${esc(g.note||'')}</textarea></div></div>
     <div style="margin-top:12px">
       <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">附件（圖片或文件）</div>
@@ -1427,6 +1438,7 @@ function openGuest(id){
     const nn=document.getElementById('em-name').value.trim();if(nn)g.name=nn;
     g.inv=document.getElementById('em-inv').value;g.rel=document.getElementById('em-rel').value.trim();
     g.rsvp=document.getElementById('em-rsvp').value;g.note=document.getElementById('em-note').value;
+    {const gv=document.getElementById('em-grp').value.trim();if(gv){g.grp=gv;gcol(gv);}else delete g.grp;}
     const nw={adults:num0(document.getElementById('em-ad').value),kids:num0(document.getElementById('em-kd').value),veg:num0(document.getElementById('em-vg').value),chair:num0(document.getElementById('em-ch').value),ware:num0(document.getElementById('em-wr').value)};
     if(g.rsvp==='yes'&&!(nw.adults+nw.kids))nw.adults=1;
     const changed=Object.keys(nw).some(k=>num0(g[k])!==nw[k]);
@@ -1444,6 +1456,7 @@ function guestTags(g){
   if(num0(g.veg))h+=`<span class="tag"><span class="mk" style="background:${c.veg}"></span> 素食${g.veg}</span>`;
   if(num0(g.chair))h+=`<span class="tag"><span class="mk" style="background:${c.chair}"></span> 兒童椅${g.chair}</span>`;
   if(num0(g.ware))h+=`<span class="tag"><span class="mk" style="background:${c.ware}"></span> 兒童餐具${g.ware}</span>`;
+  if(g.grp)h+=`<span class="tag" style="background:${gcol(g.grp)};color:#fff">🔗 ${esc(g.grp)}</span>`;
   if(g.table)h+=`<span class="tag">桌${esc(g.table)}</span>`;
   else if(g.rsvp==='yes')h+=`<span class="tag urg">未排座位</span>`;
   return h;
@@ -1598,6 +1611,35 @@ async function xlApply(){
 function sortTables(arr){return arr.slice().sort((a,b)=>{const na=+a,nb=+b,A=isNaN(na),B=isNaN(nb);if(A&&B)return String(a).localeCompare(String(b));if(A)return -1;if(B)return 1;return na-nb;});}
 
 // ═══ SEATING ═══════════════════════════════════════════
+const GRPC=['#d6336c','#2f9e44','#f08c00','#7048e8','#1c7ed6','#e8590c','#0ca678','#a61e4d','#5f3dc4','#868e96'];
+let stGrpSel='';
+function gcol(n){if(!db.gcol)db.gcol={};if(!db.gcol[n]){const used=new Set(Object.values(db.gcol));db.gcol[n]=GRPC.find(c=>!used.has(c))||GRPC[Object.keys(db.gcol).length%GRPC.length];}return db.gcol[n];}
+function stGrpNames(){const o=[];(db.guests||[]).forEach(g=>{if(g.grp&&!o.includes(g.grp))o.push(g.grp);});return o;}
+function stActiveGrp(){if(stGrpSel)return stGrpSel;const g=stSel&&stGuest(stSel.g);return g&&g.grp||'';}
+function grpOptions(){return stGrpNames().map(n=>`<option value="${esc(n)}">`).join('');}
+function stEditGroup(){
+  if(!stSel)return;const g=stGuest(stSel.g);if(!g)return;const gid=g.id;
+  const body=`<div class="fl"><div class="f"><label>「${esc(g.name)}」的同桌群組</label><input id="st-gn" list="grp-dl" value="${esc(g.grp||'')}" placeholder="例:國泰保險那桌、高中同學" maxlength="20"><datalist id="grp-dl">${grpOptions()}</datalist></div></div>
+    <p style="font-size:12px;color:var(--text3);margin-top:6px">同一個群組名稱的賓客要坐一起,會用同色小圓點標示。留空就是移出群組。整筆賓客(含同筆的所有人)一起套用。</p>`;
+  openModal('同桌群組',body,async()=>{
+    const gg=db.guests.find(x=>x.id===gid);if(!gg)return;
+    const v=stEl('st-gn').value.trim();
+    if(v){gg.grp=v;gcol(v);}else delete gg.grp;
+    stGrpSel='';renderGuests();stRender();await save();
+  });
+  setTimeout(()=>{const i=stEl('st-gn');if(i)i.focus();},50);
+}
+function stRenderGrps(){
+  const el=stEl('st-grps'),ns=stGrpNames();
+  if(!ns.length){el.innerHTML='<span>同桌群組:選一位賓客,按「🔗 同桌群組」,就能把要坐一起的人標成同一組</span>';return;}
+  const ps=stPeople();
+  el.innerHTML='<span>同桌群組</span>'+ns.map(n=>{
+    const m=ps.filter(p=>p.g.grp===n),t=[...new Set(m.filter(p=>seated(p.m)).map(p=>p.m.t))],un=m.filter(p=>!seated(p.m)).length;
+    let st='';if(t.length>1)st=`<span class="w">⚠ 分在 ${t.map(esc).join('、')} 桌</span>`;else if(t.length===1)st=`<span class="ok">${t[0]==='主'?'主桌':'桌'+esc(t[0])}</span>`;
+    if(un&&t.length)st+=`<span class="w">${un}位未排</span>`;
+    return `<button class="gchp${stGrpSel===n?' on':''}" data-gchip="${esc(n)}"><i style="background:${gcol(n)}"></i>${esc(n)}<b>${m.length}</b>${st}</button>`;
+  }).join('');
+}
 let stTab='un',stQuery='',stSel=null,stDragging=false,stPending=false,stDrag=null;
 const stEl=id=>document.getElementById(id);
 function stGuests(){return (db.guests||[]).filter(g=>g.rsvp==='yes'&&Array.isArray(g.members)&&g.members.length);}
@@ -1658,7 +1700,7 @@ function stToggle(f){
 function stRender(){
   if(stDragging){stPending=true;return;}
   applySeatColors();
-  stRenderTop();stRenderSel();stRenderTabs();stRenderList();stRenderTables();
+  stRenderTop();stRenderGrps();stRenderSel();stRenderTabs();stRenderList();stRenderTables();
 }
 function stRenderTop(){
   const ps=stPeople(),pl=ps.filter(p=>seated(p.m)).length;
@@ -1683,7 +1725,7 @@ function stRenderSel(){
   bar.innerHTML=`<span class="who">${esc(m.nm||(g.name+(g.members.length>1?' '+(stSel.i+1)+'/'+g.members.length:'')))}${m.nm?`<span style="font-weight:400;color:var(--text3)">(${esc(g.name)})</span>`:''}${m.k==='c'?'(小孩)':''}</span><span>${seated(m)?'目前在第 '+esc(m.t)+' 桌':'目前未排'}。點空位或別人的座位就會移過去或互換。</span>`+
     [['v','素食',c.veg],['ch','兒童椅',c.chair],['w','兒童餐具',c.ware]].map(([f,n,col])=>`<button class="st-tg ${m[f]?'on':''}" style="${m[f]?'background:'+col:''}" data-flag="${f}">${n}</button>`).join('')+
     (seated(m)?`<button class="btn btn-g btn-s" data-act="unplace">取消排位</button>`:'')+
-    `<button class="btn btn-g btn-s" data-act="editp">✎ 改名/備註</button><button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(m.nt?`<span style="font-size:12px;color:var(--text2)">這位:${esc(m.nt)}</span>`:'')+(g.note?`<span style="font-size:12px;color:var(--text2)">整筆備註:${esc(g.note)}</span>`:'');
+    `<button class="btn btn-g btn-s" data-act="grp">🔗 同桌群組${g.grp?':'+esc(g.grp):''}</button><button class="btn btn-g btn-s" data-act="editp">✎ 改名/備註</button><button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(m.nt?`<span style="font-size:12px;color:var(--text2)">這位:${esc(m.nt)}</span>`:'')+(g.note?`<span style="font-size:12px;color:var(--text2)">整筆備註:${esc(g.note)}</span>`:'');
 }
 function stRenderTabs(){
   const ps=stPeople(),un=ps.filter(p=>!seated(p.m)).length;
@@ -1710,7 +1752,7 @@ function stRenderList(){
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){html+=`<div class="st-sec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
     const side=sideCol(g.inv,'var(--text3)');
-    html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span></div>`+
+    html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span>${g.grp?`<span class="gtag" style="background:${gcol(g.grp)}">${esc(g.grp)}</span>`:''}</div>`+
       (g.note?`<div class="st-note">${esc(g.note)}</div>`:'')+`<div class="st-chips">${vis.map(stChip).join('')}</div></div>`;
   });
   list.innerHTML=html||`<div class="st-empty">${stTab==='un'?'全部都排好了':'沒有符合的賓客'}</div>`;
@@ -1748,8 +1790,9 @@ function stTblHTML(t,sm,style){
       if(!p){seats+=`<div class="st-seat" style="${pos}" data-t="${esc(t)}" data-s="${s}" aria-label="第${esc(t)}桌 座位${s+1} 空位"></div>`;continue;}
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
       const pk=stSel&&String(stSel.g)===String(p.id)&&stSel.i===p.i;
-      seats+=`<div class="st-seat f ${p.g.inv==='新娘父母'?'bp':sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}" style="${pos}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
-        `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+((p.m.nt||p.g.note)?`<span class="nz">${esc(Array.from(p.m.nt||p.g.note).slice(0,3).join(''))}</span>`:(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:''))+(p.m.nt?'<span class="nt">註</span>':'')+
+      const ag=stActiveGrp(),gh=p.g.grp&&p.g.grp===ag;
+      seats+=`<div class="st-seat f ${p.g.inv==='新娘父母'?'bp':sideOf(p.g.inv)} ${p.m.v?'v':''} ${pk?'pick':''}${gh?' gh':''}" style="${pos}${gh?';--gc:'+gcol(p.g.grp):''}" draggable="true" data-t="${esc(t)}" data-s="${s}" data-g="${p.id}" data-i="${p.i}" title="${esc(stLabel(p)+(p.m.nt?'|'+p.m.nt:'')+(p.g.note?'|'+p.g.note:''))}">`+
+        `<span class="sn">${esc(Array.from(p.m.nm||p.g.name).slice(0,3).join(''))}</span>`+((p.m.nt||p.g.note)?`<span class="nz">${esc(Array.from(p.m.nt||p.g.note).slice(0,3).join(''))}</span>`:(p.n>1&&!p.m.nm?`<span class="ix">${p.i+1}/${p.n}</span>`:''))+(p.m.nt?'<span class="nt">註</span>':'')+(p.g.grp?`<span class="gdt" style="background:${gcol(p.g.grp)}" title="同桌群組:${esc(p.g.grp)}"></span>`:'')+
         (p.m.k==='c'?'<span class="kid">童</span>':'')+(p.m.ch?'<span class="d1"></span>':'')+(p.m.w?'<span class="d2"></span>':'')+`</div>`;
     }
     const c=seatColors();
@@ -1785,6 +1828,7 @@ function stRenderTables(){
   const root=stEl('tab-seating');
   root.addEventListener('click',e=>{
     const t=e.target;
+    const gc=t.closest('[data-gchip]');if(gc){const n=gc.dataset.gchip;stGrpSel=stGrpSel===n?'':n;stRender();return;}
     const vb=t.closest('[data-view]');if(vb){stView=vb.dataset.view;try{localStorage.setItem('stv',stView);}catch(_){}stRenderTables();return;}
     const tb=t.closest('[data-tab]');if(tb){stTab=tb.dataset.tab;stRender();return;}
     const act=t.closest('[data-act]');
@@ -1792,6 +1836,7 @@ function stRenderTables(){
       const a=act.dataset.act;
       if(a==='desel'){stSel=null;stRender();}
       else if(a==='editp'){stEditPerson();}
+      else if(a==='grp'){stEditGroup();}
       else if(a==='unplace'&&stSel){const s=stSel;stSel=null;stPlace(s,null);}
       else if(a==='addtbl'){const cur=db.tables||[],have=new Set(cur);let n=2;while(have.has(String(n)))n++;const at=cur.indexOf(String(n-1));db.tables=at>=0&&n>1?cur.slice(0,at+1).concat([String(n)],cur.slice(at+1)):cur.concat([String(n)]);stRender();save();}
       return;
@@ -1915,22 +1960,22 @@ function gXlsx(){
 }
 function stXlsx(){
   if(!window.XLSX){alert('Excel 元件沒載入,請重新整理頁面再試');return;}
-  const tabs=(db.tables||[]).slice(),rows1=[['姓名','邀請方','關係','出席狀態','大人','小孩','桌次','素食','兒童椅','兒童餐具','備註','各位姓名','個別備註']];
+  const tabs=(db.tables||[]).slice(),rows1=[['姓名','邀請方','關係','出席狀態','大人','小孩','桌次','素食','兒童椅','兒童餐具','備註','各位姓名','個別備註','同桌群組']];
   const rt={yes:'出席',no:'不出席',pending:'待回覆'};
   sortedGuests().forEach(g=>{
     const ts=[...new Set((g.members||[]).filter(seated).map(m=>m.t))];
     const ms=g.members||[],anyNm=ms.some(m=>m.nm);
     const names=anyNm?ms.map((m,i)=>m.nm||(g.name+(ms.length>1?' '+(i+1)+'/'+ms.length:''))).join('、'):'';
     const nts=ms.map((m,i)=>m.nt?(m.nm||(g.name+(ms.length>1?' '+(i+1)+'/'+ms.length:'')))+':'+m.nt:'').filter(Boolean).join(';');
-    rows1.push([g.name,g.inv||'',g.rel||'',rt[g.rsvp]||'待回覆',num0(g.adults),num0(g.kids),g.rsvp==='yes'?ts.join('、'):'',num0(g.veg),num0(g.chair),num0(g.ware),g.note||'',names,nts]);
+    rows1.push([g.name,g.inv||'',g.rel||'',rt[g.rsvp]||'待回覆',num0(g.adults),num0(g.kids),g.rsvp==='yes'?ts.join('、'):'',num0(g.veg),num0(g.chair),num0(g.ware),g.note||'',names,nts,g.grp||'']);
   });
-  const sm=stSeatMap(),rows2=[['桌次','座位','姓名','所屬賓客','大人/小孩','素食','兒童椅','兒童餐具','這位備註','整筆備註']],rows3=[['桌次','已坐人數','素食','兒童椅','兒童餐具','素食桌']];
+  const sm=stSeatMap(),rows2=[['桌次','座位','姓名','所屬賓客','大人/小孩','素食','兒童椅','兒童餐具','這位備註','整筆備註','同桌群組']],rows3=[['桌次','已坐人數','素食','兒童椅','兒童餐具','素食桌']];
   tabs.forEach(t=>{
     let n=0,v=0,ch=0,w=0;
     for(let s=0;s<SEATS;s++){
       const p=sm.get(t+'|'+s);if(!p)continue;
       n++;if(p.m.v)v++;if(p.m.ch)ch++;if(p.m.w)w++;
-      rows2.push([t,s+1,stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'']);
+      rows2.push([t,s+1,stDisp(p),p.g.name,p.m.k==='c'?'小孩':'大人',p.m.v?'素':'',p.m.ch?'椅':'',p.m.w?'具':'',p.m.nt||'',p.g.note||'',p.g.grp||'']);
     }
     rows3.push([t,n,v,ch,w,(db.tveg&&db.tveg[t])?'是':'']);
   });
