@@ -271,6 +271,7 @@ textarea{resize:vertical;min-height:52px}
 .st-seat .d1,.st-seat .d2{position:absolute;right:-3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
 .st-seat .d1{top:-3px;background:var(--chair)}
 .st-seat .d2{bottom:-3px;background:var(--ware)}
+.bulkbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-l);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:var(--text)}.bulkbar.on{display:flex}.bulkbar b{color:var(--accent)}.gck{width:17px;height:17px;margin:0 8px 0 2px;accent-color:var(--accent);cursor:pointer;flex:none}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .gchip{border:1.5px solid var(--border);background:var(--bg);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text2)}
 .gchip b{font-weight:500;color:var(--text3);margin-left:4px;font-size:12px}
@@ -527,6 +528,7 @@ textarea{resize:vertical;min-height:52px}
     </div>
   </div>
   <div id="g-chips" class="gchips"></div>
+  <div id="g-bulk" class="bulkbar"></div>
   <div id="g-list"><div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div></div>
 </div>
 
@@ -540,6 +542,7 @@ textarea{resize:vertical;min-height:52px}
     <button class="btn btn-g btn-s" onclick="stExport()">複製桌次</button>
   </div>
   <div class="st-grps" id="st-grps"></div>
+  <div class="bulkbar" id="st-multi"></div>
   <div class="st-sel" id="st-sel"></div>
   <div class="st-main">
     <aside class="st-side">
@@ -1381,6 +1384,7 @@ function ensureGuests(){
   if(!db.tOrd){db.tables=sortTables(db.tables);db.tOrd=1;}
   if(!db.t1m){db.t1m=1;mergeT1();}
   if(!db.fpInit){db.fpInit=1;const set=new Set(db.tables);['主'].concat(Array.from({length:24},(_,i)=>String(i+2))).forEach(x=>set.add(x));db.tables=sortTables([...set]);}
+  if(!db.fp28){db.fp28=1;['26','27','28'].forEach(x=>{if(!db.tables.includes(x))db.tables.push(x);});db.tpos={};}
 }
 function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#d9902a',ware:'#5f8a8e',bp:'#7a5a35',bride:'#c99a5b',groom:'#4a6f8c'},db.seatColors||{});}
 function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);r.setProperty('--bride',c.bride);r.setProperty('--groom',c.groom);}
@@ -1487,16 +1491,18 @@ function renderGuests(){
     cc.innerHTML=gs.length?['all',...INV].map(v=>`<button class="gchip${gInv===v?' on':''}" onclick="gSetInv('${v}')">${v==='all'?'全部':v}<b>${cnt(v)}</b></button>`).join(''):'';
   }
   const list=document.getElementById('g-list');
+  gBulkRender();
   if(!gs.length){list.innerHTML='<div class="empty"><div class="em">🎊</div>還沒有賓客,可以按「匯入 Excel」帶入統計表</div>';return;}
-  const q=gQuery.trim().toLowerCase();let h='',last=null,n=0;
+  const q=gQuery.trim().toLowerCase();let h='',last=null,n=0;gVis=[];
   sortedGuests().forEach(g=>{
     if(gFilter!=='all'&&g.rsvp!==gFilter)return;
     if(gInv!=='all'&&g.inv!==gInv)return;
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){h+=`<div class="gsec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
-    const fc=getFiles(g.id).length;
+    const fc=getFiles(g.id).length;gVis.push(g.id);
     h+=`<div class="ic" style="border-left:4px solid ${sideCol(g.inv,'var(--border2)')};margin-bottom:5px">
       <div class="ir" onclick="openGuest(${g.id})">
+        <input type="checkbox" class="gck" ${gSel.has(g.id)?'checked':''} onclick="event.stopPropagation();gTog(${g.id})">
         <div class="ib">
           <div class="it">${esc(g.name)}${g.rel?`<span style="font-size:11px;color:var(--text3);margin-left:6px">${esc(g.rel)}</span>`:''}</div>
           <div class="is">${guestTags(g)}${g.note?`<span class="tag nt" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.note)}</span>`:''}${fc?`<span class="tag">📎 ${fc}</span>`:''}</div>
@@ -1506,6 +1512,27 @@ function renderGuests(){
     n++;
   });
   list.innerHTML=h||'<div class="empty">沒有符合的賓客</div>';
+}
+let gSel=new Set(),gVis=[];
+function gTog(id){if(gSel.has(id))gSel.delete(id);else gSel.add(id);gBulkRender();}
+function gBulkRender(){
+  const el=document.getElementById('g-bulk');if(!el)return;
+  gSel=new Set([...gSel].filter(id=>(db.guests||[]).some(g=>g.id===id)));
+  if(!gSel.size){el.className='bulkbar';el.innerHTML=(db.guests||[]).length?'<span style="color:var(--text3)">勾選賓客前面的方框,可以一次設定同桌群組</span><button class="btn btn-g btn-s" onclick="gSelVis()">全選目前列表</button>':'';if(el.innerHTML)el.className='bulkbar on';return;}
+  el.className='bulkbar on';
+  el.innerHTML=`已選 <b>${gSel.size}</b> 位<button class="btn btn-s" onclick="bulkGrp([...gSel],()=>{gSel.clear();renderGuests();})">🔗 設為同桌群組</button><button class="btn btn-g btn-s" onclick="bulkGrp([...gSel],()=>{gSel.clear();renderGuests();},true)">移出群組</button><button class="btn btn-g btn-s" onclick="gSelVis()">全選目前列表</button><button class="btn btn-g btn-s" onclick="gSel.clear();renderGuests()">取消選取</button>`;
+}
+function gSelVis(){gVis.forEach(id=>gSel.add(id));renderGuests();}
+function bulkGrp(ids,after,clear){
+  if(!ids.length)return;
+  const gs=db.guests.filter(g=>ids.includes(g.id));
+  const apply=async v=>{gs.forEach(g=>{if(v){g.grp=v;}else delete g.grp;});if(v)gcol(v);if(after)after();renderGuests();stRender();await save();};
+  if(clear){if(!confirm('把選取的 '+gs.length+' 位移出同桌群組?'))return;apply('');return;}
+  const names=gs.slice(0,8).map(g=>esc(g.name)).join('、')+(gs.length>8?' 等':'');
+  openModal('設定同桌群組',`<div class="fl"><div class="f"><label>已選 ${gs.length} 位:${names}</label><input id="bg-n" list="grp-dl3" placeholder="例:國泰保險那桌、高中同學" maxlength="20"><datalist id="grp-dl3">${grpOptions()}</datalist></div></div><p style="font-size:12px;color:var(--text3);margin-top:6px">輸入群組名稱,這幾位賓客(含同筆所有人)會一起標成同一組。</p>`,async()=>{
+    const v=document.getElementById('bg-n').value.trim();if(!v)return;apply(v);
+  });
+  setTimeout(()=>{const i=document.getElementById('bg-n');if(i)i.focus();},50);
 }
 
 // ── Excel import (three-way merge so edits made on the site are kept) ──
@@ -1537,7 +1564,7 @@ function xlParse(rows){
     if(rsvp==='yes'&&a+c===0)a=1;
     const tv=get(r,'桌次');
     out.push({key,name,ord:ri,inv:String(get(r,'邀請方')||'').trim()||'雙方',rel:String(get(r,'關係')||'').trim(),note:String(get(r,'備註')||'').trim(),
-      rsvp,a,c,v:num0(get(r,'素食')),ch:num0(get(r,'兒童椅')),w:num0(get(r,'兒童餐具')),srcTable:(tv==null||tv==='')?'':(String(tv).trim()==='1'?'主':String(tv).trim())});
+      rsvp,a,c,v:num0(get(r,'素食')),ch:num0(get(r,'兒童椅')),w:num0(get(r,'兒童餐具')),srcTable:(tv==null||tv==='')?'':(String(tv).trim()==='1'?'主':String(tv).trim()),hasGrp:ix['同桌群組']!=null,grp:String(get(r,'同桌群組')==null?'':get(r,'同桌群組')).trim()});
   }
   return out;
 }
@@ -1550,12 +1577,13 @@ function xlReview(list){
     if(!g){add.push(x);return;}
     const snap=g.xs||{},ch=[];
     XF.forEach(([k,f,lbl])=>{if(snap[k]!==x[k]&&g[f]!==x[k])ch.push(lbl);});
+    if(x.hasGrp&&(snap.grp||'')!==x.grp&&(g.grp||'')!==x.grp)ch.push('同桌群組');
     if(ch.length)upd.push({x,g,ch});
   });
   const rm=(db.guests||[]).filter(g=>g.xkey&&!keys.has(g.xkey));
   const seatLoss=rm.reduce((s,g)=>s+(g.members||[]).filter(seated).length,0);
   xlPlan={list,add,upd,rm};
-  const nm=a=>a.slice(0,14).map(x=>esc((x.x||x).name)+(x.ch?'('+x.ch.join('、')+')':'')).join('、')+(a.length>14?' 等':'');
+  const nm=a=>a.slice(0,14).map(x=>esc((x.x||x).name)+(Array.isArray(x.ch)&&x.ch.length?'('+x.ch.join('、')+')':'')).join('、')+(a.length>14?' 等':'');
   const yes=list.filter(x=>x.rsvp==='yes');
   const body=`<p style="margin-bottom:8px">Excel 共 ${list.length} 筆,其中出席 ${yes.length} 筆(${yes.reduce((s,x)=>s+x.a+x.c,0)} 人)。</p>
     <ul style="padding-left:18px;color:var(--text2);line-height:1.8">
@@ -1585,7 +1613,8 @@ async function xlApply(){
       g.members.forEach(m=>{for(let s=0;s<SEATS;s++){const k=x.srcTable+'|'+s;if(!taken.has(k)){taken.add(k);m.t=x.srcTable;m.s=s;break;}}});
       syncTable(g);
     }
-    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w};
+    if(x.hasGrp&&x.grp){g.grp=x.grp;gcol(x.grp);}
+    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w,grp:x.hasGrp?x.grp:''};
     db.guests.push(g);
   });
   const byKey=new Map(db.guests.filter(g=>g.xkey).map(g=>[g.xkey,g]));
@@ -1601,7 +1630,8 @@ async function xlApply(){
     g.side=sideOf(g.inv)==='bride'?'新娘方':sideOf(g.inv)==='groom'?'新郎方':'共同';
     if(g.rsvp==='yes'&&!guestPeople(g)){g.adults=1;cnt=true;}
     if(cnt)rebuildMembers(g);
-    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w};
+    if(x.hasGrp&&(snap.grp||'')!==x.grp&&(g.grp||'')!==x.grp){if(x.grp){g.grp=x.grp;gcol(x.grp);}else delete g.grp;}
+    g.xs={inv:x.inv,rel:x.rel,note:x.note,rsvp:x.rsvp,a:x.a,c:x.c,v:x.v,ch:x.ch,w:x.w,grp:x.hasGrp?x.grp:(snap.grp||'')};
   });
   db.tables=sortTables([...tabs]);
   if(!db.tables.length)db.tables=['主'];
@@ -1752,15 +1782,23 @@ function stRenderList(){
     if(q&&!((g.name||'')+' '+(g.rel||'')+' '+(g.note||'')+' '+(g.inv||'')).toLowerCase().includes(q))return;
     if(g.inv!==last){html+=`<div class="st-sec">${esc(g.inv||'其他')}</div>`;last=g.inv;}
     const side=sideCol(g.inv,'var(--text3)');
-    html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span>${g.grp?`<span class="gtag" style="background:${gcol(g.grp)}">${esc(g.grp)}</span>`:''}</div>`+
+    html+=`<div class="st-grp"><div class="st-gh" draggable="true" data-grp="${g.id}"><input type="checkbox" class="gck" data-gck="${g.id}" ${stMulti.has(g.id)?'checked':''}><span class="st-dot" style="background:${side}"></span><span class="nm">${esc(g.name)}</span><span class="rel">${esc(g.rel||'')}</span>${g.grp?`<span class="gtag" style="background:${gcol(g.grp)}">${esc(g.grp)}</span>`:''}</div>`+
       (g.note?`<div class="st-note">${esc(g.note)}</div>`:'')+`<div class="st-chips">${vis.map(stChip).join('')}</div></div>`;
   });
   list.innerHTML=html||`<div class="st-empty">${stTab==='un'?'全部都排好了':'沒有符合的賓客'}</div>`;
-  list.scrollTop=keep;
+  list.scrollTop=keep;stMultiRender();
+}
+let stMulti=new Set();
+function stMultiRender(){
+  const el=stEl('st-multi');if(!el)return;
+  stMulti=new Set([...stMulti].filter(id=>(db.guests||[]).some(g=>g.id===id)));
+  if(!stMulti.size){el.className='bulkbar';el.innerHTML='';return;}
+  el.className='bulkbar on';
+  el.innerHTML=`已勾選 <b>${stMulti.size}</b> 筆賓客<button class="btn btn-s" data-mact="set">🔗 設為同桌群組</button><button class="btn btn-g btn-s" data-mact="clr">移出群組</button><button class="btn btn-g btn-s" data-mact="off">取消勾選</button>`;
 }
 const FPF=2.9;
-const FP_POS={'主':[300,113],'2':[155,122],'3':[110,198],'4':[211,197],'5':[109,284],'6':[216,284],'7':[107,369],'8':[218,369],'9':[107,454],'10':[216,454],'11':[429,106],'12':[389,186],'13':[487,174],'14':[388,272],'15':[490,260],'16':[387,357],'17':[491,344],'18':[393,437],'19':[494,423],'20':[392,520],'21':[496,507],'22':[458,587],'23':[490,672],'24':[391,670],'25':[343,595]};
-const FP_DECOR=[[195,5,182,45,''],[275,166,51,381,''],[48,497,278,50,''],[38,688,225,14,''],[17,168,15,39,''],[17,367,15,39,''],[17,505,15,45,''],[17,568,15,39,''],[548,168,15,39,''],[548,375,15,39,''],[548,575,15,39,''],[60,640,200,36,'送客背板']];
+const FP_POS={'主':[297,113],'2':[152,121],'3':[107,198],'4':[209,197],'5':[106,283],'6':[214,283],'7':[105,368],'8':[216,368],'9':[104,453],'10':[213,453],'11':[420,107],'12':[504,83],'13':[386,186],'14':[485,174],'15':[385,271],'16':[487,259],'17':[384,356],'18':[488,343],'19':[389,433],'20':[491,423],'21':[390,519],'22':[492,507],'23':[470,586],'24':[503,670],'25':[402,668],'26':[353,594],'27':[265,586],'28':[225,121]};
+const FP_DECOR=[[195,5,182,45,''],[275,166,51,381,''],[48,497,278,50,''],[17,168,15,39,''],[17,367,15,39,''],[17,505,15,45,''],[17,568,15,39,''],[548,168,15,39,''],[548,375,15,39,''],[548,575,15,39,''],[50,664,280,36,'送客背板']];
 let stView='grid',stZ=60;
 try{stView=localStorage.getItem('stv')==='fp'?'fp':'grid';stZ=+localStorage.getItem('stz')||60;}catch(_){}
 function fpPos(t){
@@ -1828,6 +1866,8 @@ function stRenderTables(){
   const root=stEl('tab-seating');
   root.addEventListener('click',e=>{
     const t=e.target;
+    const ck=t.closest('[data-gck]');if(ck){const id=+ck.dataset.gck;if(stMulti.has(id))stMulti.delete(id);else stMulti.add(id);stMultiRender();return;}
+    const ma=t.closest('[data-mact]');if(ma){const a=ma.dataset.mact,ids=[...stMulti];if(a==='off'){stMulti.clear();stRender();}else bulkGrp(ids,()=>{stMulti.clear();},a==='clr');return;}
     const gc=t.closest('[data-gchip]');if(gc){const n=gc.dataset.gchip;stGrpSel=stGrpSel===n?'':n;stRender();return;}
     const vb=t.closest('[data-view]');if(vb){stView=vb.dataset.view;try{localStorage.setItem('stv',stView);}catch(_){}stRenderTables();return;}
     const tb=t.closest('[data-tab]');if(tb){stTab=tb.dataset.tab;stRender();return;}
@@ -1945,15 +1985,15 @@ function stRename(old){
 function gXlsx(){
   if(!window.XLSX){alert('Excel 元件沒載入,請重新整理頁面再試');return;}
   const rt={yes:'出席',no:'不出席',pending:'待回覆'};
-  const H=['編號','姓名','稱謂','關係','收件者','邀請方','地址','聯絡方式','喜帖方式','紙本發放','電子發放','發放日期','喜餅','出席狀態','大人','小孩','出席人數','素食','兒童椅','兒童餐具','桌次','備註'];
+  const H=['編號','姓名','稱謂','關係','收件者','邀請方','地址','聯絡方式','喜帖方式','紙本發放','電子發放','發放日期','喜餅','出席狀態','大人','小孩','出席人數','素食','兒童椅','兒童餐具','桌次','備註','同桌群組'];
   const rows=[H];
   sortedGuests().forEach((g,i)=>{
     const ts=[...new Set((g.members||[]).filter(seated).map(m=>m.t))].join('、');
     const a=num0(g.adults),c=num0(g.kids);
-    rows.push([i+1,g.name,'',g.rel||'','',g.inv||'','','','','','','','',rt[g.rsvp]||'待回覆',g.rsvp==='yes'?a:'',g.rsvp==='yes'?c:'',g.rsvp==='yes'?a+c:'',g.rsvp==='yes'?num0(g.veg):'',g.rsvp==='yes'?num0(g.chair):'',g.rsvp==='yes'?num0(g.ware):'',ts,g.note||'']);
+    rows.push([i+1,g.name,'',g.rel||'','',g.inv||'','','','','','','','',rt[g.rsvp]||'待回覆',g.rsvp==='yes'?a:'',g.rsvp==='yes'?c:'',g.rsvp==='yes'?a+c:'',g.rsvp==='yes'?num0(g.veg):'',g.rsvp==='yes'?num0(g.chair):'',g.rsvp==='yes'?num0(g.ware):'',ts,g.note||'',g.grp||'']);
   });
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[6,14,8,14,10,10,10,10,8,8,8,10,6,10,6,6,8,6,8,10,10,24].map(w=>({wch:w}));
+  ws['!cols']=[6,14,8,14,10,10,10,10,8,8,8,10,6,10,6,6,8,6,8,10,10,24,14].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'賓客名單');
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   XLSX.writeFile(wb,`賓客名單_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.xlsx`);
