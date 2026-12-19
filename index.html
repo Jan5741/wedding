@@ -1140,10 +1140,28 @@ function openVendor(id){
     v.phone=document.getElementById('em-ph').value;
     v.line=document.getElementById('em-line').value;
     v.paid=parseFloat(document.getElementById('em-paid').value)||0;
-    v.unpaid=parseFloat(document.getElementById('em-unpaid').value)||0;
+    v.unpaid=parseFloat(document.getElementById('em-unpaid').value)||0;v.pd=0;
     v.note=document.getElementById('em-note').value;
     syncVE(v);renderVendors();renderExps();await save();
   });
+}
+function _payApply(o){
+  if(o.pd){o.paid=Math.max(0,(o.paid||0)-o.pd);o.unpaid=(o.unpaid||0)+o.pd;o.pd=0;}
+  else if(o.unpaid){o.pd=o.unpaid;o.paid=(o.paid||0)+o.unpaid;o.unpaid=0;}
+}
+async function togPay(kind,id){
+  let e=null,v=null;
+  if(kind==='e'){e=db.exps.find(x=>x.id===id);if(e&&e.vid)v=db.vendors.find(x=>x.id===e.vid);}
+  else{v=db.vendors.find(x=>x.id===id);if(v)e=db.exps.find(x=>x.vid===v.id)||null;}
+  const src=e||v;if(!src)return;
+  _payApply(src);
+  [e,v].forEach(o=>{if(o&&o!==src){o.paid=src.paid;o.unpaid=src.unpaid;o.pd=src.pd;}});
+  renderExps();renderVendors();await save();
+}
+function payBox(kind,o){
+  if(!(o.unpaid>0||o.pd>0))return '';
+  const on=!(o.unpaid>0);
+  return `<label class="paybox" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:4px;font-size:11px;color:${on?'var(--green)':'#9a6a26'};flex-shrink:0;cursor:pointer;padding:4px 6px"><input type="checkbox" ${on?'checked':''} onclick="event.stopPropagation()" onchange="togPay('${kind}',${o.id})" style="width:18px;height:18px;margin:0">已付清</label>`;
 }
 function renderVendors(){
   const list=document.getElementById('v-list');
@@ -1169,6 +1187,7 @@ function renderVendors(){
               ${fc?`<span class="tag">📎 ${fc}</span>`:''}
             </div>
           </div>
+          ${payBox('v',v)}
           <button class="btn-x" onclick="event.stopPropagation();delVendor(${v.id})">✕</button>
         </div>
       </div>`;
@@ -1214,12 +1233,12 @@ function openExp(id){
     const nn=document.getElementById('em-name').value.trim();if(nn)e.name=nn;
     e.cat=document.getElementById('em-cat').value;
     e.paid=parseFloat(document.getElementById('em-paid').value)||0;
-    e.unpaid=parseFloat(document.getElementById('em-unpaid').value)||0;
+    e.unpaid=parseFloat(document.getElementById('em-unpaid').value)||0;e.pd=0;
     e.note=document.getElementById('em-note').value;
     if(e.vid){
       const v=db.vendors.find(v=>v.id===e.vid);
       if(v){
-        v.paid=e.paid;v.unpaid=e.unpaid;v.note=e.note;v.name=e.name;
+        v.paid=e.paid;v.unpaid=e.unpaid;v.pd=0;v.note=e.note;v.name=e.name;
         // Sync files: expense -> vendor
         const eFiles=getFiles(e.id);
         if(eFiles.length){v._files=eFiles;files[v.id]=eFiles;}
@@ -1255,6 +1274,7 @@ function renderExps(){
           </div>
         </div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;flex-shrink:0">$${(p+u).toLocaleString()}</div>
+        ${payBox('e',e)}
         ${!e.vid?`<button class="btn-x" onclick="event.stopPropagation();delExp(${e.id})">✕</button>`:''}
       </div>
     </div>`;
@@ -1384,7 +1404,8 @@ function ensureGuests(){
   if(!db.tOrd){db.tables=sortTables(db.tables);db.tOrd=1;}
   if(!db.t1m){db.t1m=1;mergeT1();}
   if(!db.fpInit){db.fpInit=1;const set=new Set(db.tables);['主'].concat(Array.from({length:24},(_,i)=>String(i+2))).forEach(x=>set.add(x));db.tables=sortTables([...set]);}
-  if(!db.fp28){db.fp28=1;['26','27','28'].forEach(x=>{if(!db.tables.includes(x))db.tables.push(x);});db.tpos={};}
+  if(!db.fp28){db.fp28=1;['26'].forEach(x=>{if(!db.tables.includes(x))db.tables.push(x);});db.tpos={};}
+  if(!db.rm2728){db.rm2728=1;['27','28'].forEach(x=>{const used=(db.guests||[]).some(g=>(g.members||[]).some(m=>m.t===x));if(!used){db.tables=db.tables.filter(t=>t!==x);if(db.tpos)delete db.tpos[x];if(db.tveg)delete db.tveg[x];}});}
 }
 function seatColors(){return Object.assign({veg:'#3f9d4f',chair:'#d9902a',ware:'#5f8a8e',bp:'#7a5a35',bride:'#c99a5b',groom:'#4a6f8c'},db.seatColors||{});}
 function applySeatColors(){const c=seatColors(),r=document.documentElement.style;r.setProperty('--veg',c.veg);r.setProperty('--chair',c.chair);r.setProperty('--ware',c.ware);r.setProperty('--bp',c.bp);r.setProperty('--bride',c.bride);r.setProperty('--groom',c.groom);}
@@ -1797,7 +1818,7 @@ function stMultiRender(){
   el.innerHTML=`已勾選 <b>${stMulti.size}</b> 筆賓客<button class="btn btn-s" data-mact="set">🔗 設為同桌群組</button><button class="btn btn-g btn-s" data-mact="clr">移出群組</button><button class="btn btn-g btn-s" data-mact="off">取消勾選</button>`;
 }
 const FPF=2.9;
-const FP_POS={'主':[297,113],'2':[152,121],'3':[107,198],'4':[209,197],'5':[106,283],'6':[214,283],'7':[105,368],'8':[216,368],'9':[104,453],'10':[213,453],'11':[420,107],'12':[504,83],'13':[386,186],'14':[485,174],'15':[385,271],'16':[487,259],'17':[384,356],'18':[488,343],'19':[389,433],'20':[491,423],'21':[390,519],'22':[492,507],'23':[470,586],'24':[503,670],'25':[402,668],'26':[353,594],'27':[265,586],'28':[225,121]};
+const FP_POS={'主':[297,113],'2':[152,121],'3':[107,198],'4':[209,197],'5':[106,283],'6':[214,283],'7':[105,368],'8':[216,368],'9':[104,453],'10':[213,453],'11':[420,107],'12':[504,83],'13':[386,186],'14':[485,174],'15':[385,271],'16':[487,259],'17':[384,356],'18':[488,343],'19':[389,433],'20':[491,423],'21':[390,519],'22':[492,507],'23':[470,586],'24':[503,670],'25':[402,668],'26':[353,594]};
 const FP_DECOR=[[195,5,182,45,''],[275,166,51,381,''],[48,497,278,50,''],[17,168,15,39,''],[17,367,15,39,''],[17,505,15,45,''],[17,568,15,39,''],[548,168,15,39,''],[548,375,15,39,''],[548,575,15,39,''],[50,664,280,36,'送客背板']];
 let stView='grid',stZ=60;
 try{stView=localStorage.getItem('stv')==='fp'?'fp':'grid';stZ=+localStorage.getItem('stz')||60;}catch(_){}
