@@ -1680,6 +1680,15 @@ function stEditGroup(){
   });
   setTimeout(()=>{const i=stEl('st-gn');if(i)i.focus();},50);
 }
+async function stGrpOff(){
+  if(!stSel)return;const g=stGuest(stSel.g);if(!g||!g.grp)return;
+  delete g.grp;stGrpSel='';renderGuests();stRender();await save();
+}
+async function stGrpDissolve(n){
+  const gs=(db.guests||[]).filter(g=>g.grp===n);
+  if(!gs.length||!confirm('解散同桌群組「'+n+'」?這 '+gs.length+' 筆賓客會移出群組(座位不變)。'))return;
+  gs.forEach(g=>delete g.grp);stGrpSel='';renderGuests();stRender();await save();
+}
 function stRenderGrps(){
   const el=stEl('st-grps'),ns=stGrpNames();
   if(!ns.length){el.innerHTML='<span>同桌群組:選一位賓客,按「🔗 同桌群組」,就能把要坐一起的人標成同一組</span>';return;}
@@ -1688,7 +1697,7 @@ function stRenderGrps(){
     const m=ps.filter(p=>p.g.grp===n),t=[...new Set(m.filter(p=>seated(p.m)).map(p=>p.m.t))],un=m.filter(p=>!seated(p.m)).length;
     let st='';if(t.length>1)st=`<span class="w">⚠ 分在 ${t.map(esc).join('、')} 桌</span>`;else if(t.length===1)st=`<span class="ok">${t[0]==='主'?'主桌':'桌'+esc(t[0])}</span>`;
     if(un&&t.length)st+=`<span class="w">${un}位未排</span>`;
-    return `<button class="gchp${stGrpSel===n?' on':''}" data-gchip="${esc(n)}"><i style="background:${gcol(n)}"></i>${esc(n)}<b>${m.length}</b>${st}</button>`;
+    return `<button class="gchp${stGrpSel===n?' on':''}" data-gchip="${esc(n)}"><i style="background:${gcol(n)}"></i>${esc(n)}<b>${m.length}</b>${st}</button>`+(stGrpSel===n?`<button class="gchp" data-gdel="${esc(n)}" style="color:#c0392b;border-color:#e6b0aa">✕ 解散「${esc(n)}」</button>`:'');
   }).join('');
 }
 let stTab='un',stQuery='',stSel=null,stDragging=false,stPending=false,stDrag=null;
@@ -1776,7 +1785,7 @@ function stRenderSel(){
   bar.innerHTML=`<span class="who">${esc(m.nm||(g.name+(g.members.length>1?' '+(stSel.i+1)+'/'+g.members.length:'')))}${m.nm?`<span style="font-weight:400;color:var(--text3)">(${esc(g.name)})</span>`:''}${m.k==='c'?'(小孩)':''}</span><span>${seated(m)?'目前在第 '+esc(m.t)+' 桌':'目前未排'}。點空位或別人的座位就會移過去或互換。</span>`+
     [['v','素食',c.veg],['ch','兒童椅',c.chair],['w','兒童餐具',c.ware]].map(([f,n,col])=>`<button class="st-tg ${m[f]?'on':''}" style="${m[f]?'background:'+col:''}" data-flag="${f}">${n}</button>`).join('')+
     (seated(m)?`<button class="btn btn-g btn-s" data-act="unplace">取消排位</button>`:'')+
-    `<button class="btn btn-g btn-s" data-act="grp">🔗 同桌群組${g.grp?':'+esc(g.grp):''}</button><button class="btn btn-g btn-s" data-act="editp">✎ 改名/備註</button><button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(m.nt?`<span style="font-size:12px;color:var(--text2)">這位:${esc(m.nt)}</span>`:'')+(g.note?`<span style="font-size:12px;color:var(--text2)">整筆備註:${esc(g.note)}</span>`:'');
+    `<button class="btn btn-g btn-s" data-act="grp">🔗 同桌群組${g.grp?':'+esc(g.grp):''}</button>${g.grp?'<button class="btn btn-g btn-s" data-act="grpoff">✕ 取消群組</button>':''}<button class="btn btn-g btn-s" data-act="editp">✎ 改名/備註</button><button class="btn btn-g btn-s" data-act="desel">取消選取</button>`+(m.nt?`<span style="font-size:12px;color:var(--text2)">這位:${esc(m.nt)}</span>`:'')+(g.note?`<span style="font-size:12px;color:var(--text2)">整筆備註:${esc(g.note)}</span>`:'');
 }
 function stRenderTabs(){
   const ps=stPeople(),un=ps.filter(p=>!seated(p.m)).length;
@@ -1889,6 +1898,7 @@ function stRenderTables(){
     const t=e.target;
     const ck=t.closest('[data-gck]');if(ck){const id=+ck.dataset.gck;if(stMulti.has(id))stMulti.delete(id);else stMulti.add(id);stMultiRender();return;}
     const ma=t.closest('[data-mact]');if(ma){const a=ma.dataset.mact,ids=[...stMulti];if(a==='off'){stMulti.clear();stRender();}else bulkGrp(ids,()=>{stMulti.clear();},a==='clr');return;}
+    const gd=t.closest('[data-gdel]');if(gd){stGrpDissolve(gd.dataset.gdel);return;}
     const gc=t.closest('[data-gchip]');if(gc){const n=gc.dataset.gchip;stGrpSel=stGrpSel===n?'':n;stRender();return;}
     const vb=t.closest('[data-view]');if(vb){stView=vb.dataset.view;try{localStorage.setItem('stv',stView);}catch(_){}stRenderTables();return;}
     const tb=t.closest('[data-tab]');if(tb){stTab=tb.dataset.tab;stRender();return;}
@@ -1898,6 +1908,7 @@ function stRenderTables(){
       if(a==='desel'){stSel=null;stRender();}
       else if(a==='editp'){stEditPerson();}
       else if(a==='grp'){stEditGroup();}
+      else if(a==='grpoff'){stGrpOff();}
       else if(a==='unplace'&&stSel){const s=stSel;stSel=null;stPlace(s,null);}
       else if(a==='addtbl'){const cur=db.tables||[],have=new Set(cur);let n=2;while(have.has(String(n)))n++;const at=cur.indexOf(String(n-1));db.tables=at>=0&&n>1?cur.slice(0,at+1).concat([String(n)],cur.slice(at+1)):cur.concat([String(n)]);stRender();save();}
       return;
